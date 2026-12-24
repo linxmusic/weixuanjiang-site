@@ -3,88 +3,333 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>星火中枢 · 学生微宣讲团三角色全事务后台</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<title>预约管理 · 学生微宣讲团</title>
 <style>
-  :root{--bg:#F7F4EC;--paper:#FFFEFA;--ink:#1E1B18;--muted:#645C52;--line:rgba(30,27,24,.14);--red:#9E2B25;--gold:#E6A835;--green:#2F6047;--blue:#3F628F}
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--ink);font-family:"HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.5}
-  .wrap{max-width:1240px;margin:0 auto;padding:0 20px 60px}
-  header{background:#1E1B18;color:#F7F4EC;padding:14px 20px;border-bottom:4px solid var(--red)}
-  .hdr{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-  .hdr h1{font-size:18px;font-weight:700;display:flex;align-items:center;gap:10px}
-  .hdr a{color:#F7F4EC;text-decoration:none;font-size:13px;opacity:.85}
-  .badge-mode{font-size:11px;padding:2px 8px;border:1px solid #E6A835;color:#E6A835}
-  .roles{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 14px;border-bottom:2px solid var(--ink);padding-bottom:12px}
-  .rbtn{background:var(--paper);border:2px solid var(--ink);padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer;color:var(--ink)}
-  .rbtn.on{background:var(--red);color:#fff;box-shadow:3px 3px 0 var(--ink)}
-  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
-  .tbtn{background:none;border:1.5px solid var(--ink);padding:5px 12px;font-size:13px;font-weight:600;cursor:pointer;background:#EFE9DA}
-  .tbtn.on{background:var(--ink);color:#F7F4EC}
-  .card{background:var(--paper);border:2px solid var(--ink);padding:16px 18px;margin-bottom:14px;box-shadow:4px 4px 0 rgba(30,27,24,.12)}
-  .card h2{font-size:17px;margin-bottom:10px;color:var(--red);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-  .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
-  @media(max-width:780px){.grid4{grid-template-columns:repeat(2,1fr)}}
-  .stat{background:var(--paper);border:2px solid var(--ink);padding:14px;text-align:center}
-  .stat b{display:block;font-size:26px;color:var(--red)}
-  .stat span{font-size:12px;color:var(--muted)}
-  .btn{background:var(--paper);border:2px solid var(--ink);padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer}
-  .btn.pri{background:var(--red);color:#fff}
-  .btn.grn{background:var(--green);color:#fff}
-  .btn.blu{background:var(--blue);color:#fff}
-  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-  input,select,textarea{border:2px solid var(--ink);background:#fff;padding:7px 10px;font-size:13px;font-family:inherit}
-  .list-item{border:1.5px solid var(--line);border-left:5px solid var(--ink);background:#fff;padding:12px 14px;margin-bottom:10px}
-  .list-item.conflict{border-left-color:var(--red);background:#FFF4F2}
-  .pill{display:inline-block;font-size:11px;padding:2px 8px;border:1px solid var(--ink);background:#EFE9DA;margin-right:6px;font-weight:700}
-  .pill.red{background:#9E2B25;color:#fff;border-color:#9E2B25}
-  .bar-row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}
-  .bar-track{flex:1;height:14px;background:#EFE9DA;border:1px solid var(--ink)}
-  .bar-fill{height:100%;background:var(--red)}
-  /* 门禁 */
-  #gate{position:fixed;inset:0;z-index:999;background:rgba(24,20,18,.88);display:flex;align-items:center;justify-content:center;padding:16px}
-  #gate.off{display:none}
-  .gate-box{width:min(420px,100%);background:var(--bg);border:4px solid var(--ink);box-shadow:8px 8px 0 var(--red);padding:26px}
-  .gate-box h2{color:var(--red);margin-bottom:6px}
-  .gate-box p{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.6}
-  .gate-err{color:var(--red);font-size:12px;min-height:18px;margin-top:6px}
+@font-face{font-family:'LXGW';src:url('assets/fonts/lxgw-subset.woff2') format('woff2');font-display:swap}
+:root{
+  --bg:#F8FAF7; --ink:#2A0F14; --muted:#6E6A66; --line:rgba(42,15,20,.10);
+  --mark:#FFE45C; --accent:#D6303F; --card:#FFFFFF; --soft:#FDFDFB;
+  --sans:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;
+  background-image:
+    repeating-linear-gradient(90deg,rgba(42,15,20,.03) 0 1px,transparent 1px 108px),
+    repeating-linear-gradient(0deg,rgba(42,15,20,.03) 0 1px,transparent 1px 108px);
+  background-position:74px -12px;
+  min-height:100vh;
+}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px 64px}
+
+.nav{display:flex;align-items:center;gap:14px;padding:22px 0}
+.nav img{width:26px;height:26px;border-radius:6px}
+.nav b{font-size:16px;font-weight:700}
+.nav .tag{font-size:11px;background:var(--ink);color:#fff;padding:3px 9px;border-radius:999px;letter-spacing:.04em}
+.nav .r{margin-left:auto;display:flex;gap:14px;align-items:center}
+.nav .r a,.nav .r button.link{font-size:13px;text-decoration:none;color:var(--muted);background:none;border:0;cursor:pointer;font-family:inherit}
+.nav .r a:hover,.nav .r button.link:hover{color:var(--ink)}
+
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:8px 0 20px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+.head h1{font-size:30px;font-weight:700;letter-spacing:-.03em}
+.head p{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.7}
+.head .btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid rgba(42,15,20,.16);background:#fff;border-radius:10px;padding:9px 15px;font-size:13px;cursor:pointer;font-family:inherit;color:var(--ink);transition:border-color .15s,background .15s}
+.btn:hover{border-color:rgba(42,15,20,.4)}
+.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.primary{background:var(--mark);border-color:rgba(42,15,20,.22);font-weight:600}
+.btn.danger{color:var(--accent);border-color:rgba(214,48,63,.3)}
+.btn.danger:hover{background:#FEF3F2}
+
+/* 顶部清爽四项分段切换 */
+.segbar{display:inline-flex;gap:4px;padding:4px;margin-top:18px;background:rgba(42,15,20,.05);border-radius:12px;border:1px solid var(--line);flex-wrap:wrap}
+.segbtn{border:0;background:transparent;padding:8px 16px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;font-family:inherit;transition:background .15s,color .15s,box-shadow .15s}
+.segbtn:hover{color:var(--ink)}
+.segbtn.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(42,15,20,.08)}
+
+/* 七状态统计卡 */
+.stats{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;transition:box-shadow .2s,transform .2s,border-color .2s}
+.stat:hover{transform:translateY(-1px);box-shadow:0 8px 20px -14px rgba(42,15,20,.45)}
+.stat.on{border-color:var(--ink);box-shadow:0 0 0 2px rgba(255,228,92,.85) inset}
+.stat b{display:block;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
+
+/* 日历台账 */
+.calbox{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px 18px}
+.calhd{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.calhd b{font-size:16px;letter-spacing:-.01em;margin-right:auto}
+.calbtn{border:1px solid rgba(42,15,20,.14);background:#fff;border-radius:8px;height:30px;min-width:30px;padding:0 9px;font-size:14px;line-height:1;cursor:pointer;color:var(--ink);font-family:inherit}
+.calbtn:hover{border-color:rgba(42,15,20,.4)}
+.caltoday{font-size:12px}
+.calclear{font-size:12px;color:var(--accent);cursor:pointer;margin-left:6px;text-decoration:underline}
+.calclear:empty{display:none}
+.calweek{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
+.calweek span{font-size:11px;color:var(--muted);text-align:center;letter-spacing:.06em}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.calday{min-height:74px;border:1px solid var(--line);border-radius:8px;padding:6px 7px;background:var(--soft);cursor:pointer;position:relative;transition:border-color .2s,background .2s}
+.calday:hover{border-color:rgba(42,15,20,.3)}
+.calday.empty{background:transparent;border-color:transparent;cursor:default}
+.calday .d{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.calday.today .d{color:var(--accent);font-weight:700}
+.calday.has{background:#FFFDF4}
+.calday.on{border-color:var(--ink);box-shadow:0 0 0 2px rgba(255,228,92,.75) inset}
+.calday .cnt{position:absolute;right:7px;top:6px;font-size:11px;font-weight:700;color:var(--ink)}
+.calday .dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:7px}
+.calday .dot{width:6px;height:6px;border-radius:50%}
+.calday .lbl{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 搜索栏与列表 */
+.bar{display:flex;align-items:center;gap:10px;margin:24px 0 10px;flex-wrap:wrap}
+.bar input[type=search],.field{border:1px solid rgba(42,15,20,.16);border-radius:9px;padding:9px 12px;font-size:13px;font-family:inherit;background:#fff;color:var(--ink)}
+.bar input[type=search]{flex:1;min-width:200px;max-width:300px}
+.bar select{border:1px solid rgba(42,15,20,.16);border-radius:9px;padding:9px 10px;font-size:13px;font-family:inherit;background:#fff;color:var(--ink)}
+.bar .cnt{margin-left:auto;font-size:12px;color:var(--muted)}
+
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.item{padding:16px 18px;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item.conflict{background:#FFF8F7}
+.item .row1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.item .no{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.item .st{font-size:11px;padding:3px 9px;border-radius:999px;white-space:nowrap;font-weight:600}
+.item .cf-pill{font-size:11px;padding:3px 9px;border-radius:999px;background:#FDECEC;color:#A12328;font-weight:600}
+.item .org{font-size:15.5px;font-weight:700;margin-top:8px;letter-spacing:-.01em}
+.item .meta{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.75}
+.item .meta b{color:var(--ink);font-weight:600}
+.item .acts{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.item .acts button{font-size:12px;padding:6px 12px;border-radius:8px;border:1px solid rgba(42,15,20,.16);background:#fff;cursor:pointer;font-family:inherit;color:var(--ink)}
+.item .acts button:hover{border-color:rgba(42,15,20,.45)}
+.item .acts .primary{background:var(--mark);border-color:rgba(42,15,20,.22);font-weight:600}
+.item .acts .danger{color:var(--accent);border-color:rgba(214,48,63,.3)}
+.item .acts .danger:hover{background:#FEF3F2}
+.item .note{margin-top:9px;font-size:12px;background:#FBF7E6;border-radius:8px;padding:8px 10px;color:#7A5A12}
+.item .note.reject{background:#FDF0EF;color:#8A2620}
+.empty-box{padding:40px 20px;text-align:center;color:var(--muted);font-size:13.5px}
+
+/* 活动 / 比赛事件 */
+.evsec{margin-top:24px}
+.evsec-hd{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.evsec-hd b{font-size:14px}
+.evsec-hd span{font-size:12px;color:var(--muted)}
+.evlist{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.evitem{padding:14px 18px;border-bottom:1px solid var(--line)}
+.evitem:last-child{border-bottom:0}
+.evitem .row1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.evkind{font-size:11px;padding:3px 9px;border-radius:999px;background:#F1ECFA;color:#6B4E9E;white-space:nowrap;font-weight:600}
+.evitem .ttl{font-size:15px;font-weight:700;letter-spacing:-.01em}
+.evitem .when{margin-left:auto;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.evitem .meta{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.7}
+.evitem .acts{display:flex;gap:8px;margin-top:9px}
+.evitem .acts button{font-size:12px;padding:6px 11px;border-radius:8px;border:1px solid rgba(42,15,20,.16);background:#fff;cursor:pointer;font-family:inherit;color:var(--ink)}
+.evitem .acts .danger{color:var(--accent);border-color:rgba(214,48,63,.3)}
+
+/* 扩展标签页通用卡片 */
+.panel{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.panel h2{font-size:17px;font-weight:700;margin-bottom:4px}
+.panel p.sub{font-size:12.5px;color:var(--muted);margin-bottom:16px}
+.bar-row{display:flex;align-items:center;gap:12px;padding:7px 0;font-size:13px;border-bottom:1px dashed rgba(42,15,20,.06)}
+.bar-row:last-child{border-bottom:0}
+.bar-name{width:170px;flex:0 0 170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.bar-track{flex:1;height:10px;background:rgba(42,15,20,.06);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,#9E2B25,#D6303F);border-radius:999px}
+.bar-val{width:46px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;font-size:12.5px;color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .full{grid-column:1/-1}
+.form-grid label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.form-grid input,.form-grid select,.form-grid textarea{width:100%;border:1px solid rgba(42,15,20,.16);border-radius:9px;padding:9px 11px;font-size:13px;font-family:inherit;background:#FDFDFB;color:var(--ink)}
+.form-grid textarea{min-height:84px;resize:vertical}
+
+/* 门禁 */
+.gate{position:fixed;inset:0;z-index:300;background:rgba(248,250,247,.97);display:flex;align-items:center;justify-content:center;padding:24px}
+.gate.off{display:none}
+.gatebox{width:100%;max-width:340px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px 26px;text-align:center;box-shadow:0 30px 60px -40px rgba(42,15,20,.45)}
+.gatebox img{width:40px;height:40px;border-radius:8px}
+.gatebox h2{font-size:19px;margin-top:10px;letter-spacing:-.01em}
+.gatebox p{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6}
+.gatebox input{width:100%;margin-top:18px;border:1px solid rgba(42,15,20,.18);border-radius:10px;padding:12px;font-size:16px;text-align:center;letter-spacing:.18em;font-family:inherit;background:#FDFDFB;color:var(--ink)}
+.gatebox input:focus{outline:2px solid rgba(255,228,92,.9);outline-offset:1px}
+.gatebox button{width:100%;margin-top:12px;border:0;background:var(--ink);color:#fff;border-radius:10px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.gateerr{font-size:12px;color:var(--accent);margin-top:10px;min-height:16px}
+
+/* 活动弹窗 */
+.modal{position:fixed;inset:0;z-index:260;background:rgba(42,15,20,.36);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex}
+.modalbox{width:100%;max-width:500px;max-height:92vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:0 30px 60px -30px rgba(42,15,20,.5)}
+.modalbox h3{font-size:18px;margin-bottom:14px}
+.modalbox .macts{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;z-index:400;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+
+@media (max-width:900px){
+  .wrap{padding:0 16px 48px}
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .calbox{padding:13px}
+  .calday{min-height:54px;padding:4px 5px}
+  .calday .lbl{display:none}
+  .calday .cnt{font-size:10px;right:5px;top:4px}
+  .nav .tag{display:none}
+  .bar-name{width:120px;flex:0 0 120px}
+  .form-grid{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .head h1{font-size:24px}
+  .item .acts button{flex:1}
+}
 </style>
 </head>
 <body>
-<div id="gate">
-  <div class="gate-box">
-    <h2>星火中枢 · 后台登录</h2>
-    <p id="gateHint">请输入管理密码进入宣讲团三角色全事务工作台。</p>
-    <div style="display:flex;gap:8px">
-      <input type="password" id="gateInput" placeholder="输入密码（演示模式：8888）" style="flex:1">
-      <button type="button" class="btn pri" id="gateBtn">进入</button>
-    </div>
-    <div class="gate-err" id="gateErr"></div>
+
+<div class="gate" id="gate">
+  <div class="gatebox">
+    <img src="assets/img/logo-mark.png" alt="学生微宣讲团">
+    <h2>预约管理</h2>
+    <p id="gateHint">输入访问码进入管理端（静态演示模式默认 8888）。</p>
+    <input id="gateInput" type="password" placeholder="访问码 / 管理密码" autocomplete="off">
+    <button id="gateBtn" type="button">进入</button>
+    <div class="gateerr" id="gateErr"></div>
   </div>
 </div>
-
-<header>
-  <div class="hdr">
-    <h1><span>星火中枢 · 三角色全事务后台</span><span class="badge-mode" id="modeBadge">静态演示模式</span></h1>
-    <div style="display:flex;gap:14px;align-items:center">
-      <a href="index.html">← 返回主站</a>
-      <a href="world/index.html">进星火镇</a>
-      <button type="button" class="btn" id="btnLogout" style="padding:3px 10px;font-size:12px">锁定退出</button>
-    </div>
-  </div>
-</header>
 
 <div class="wrap">
-  <div class="roles" id="roleBar">
-    <button type="button" class="rbtn on" data-role="admin">总团管理员 · 宣培总台</button>
-    <button type="button" class="rbtn" data-role="branch">分团负责人 · 书院学院台</button>
-    <button type="button" class="rbtn" data-role="speaker">宣讲人个人工作台</button>
+  <nav class="nav">
+    <img src="assets/img/logo-mark.png" alt="">
+    <b>学生微宣讲团</b>
+    <span class="tag" id="modeTag">静态演示 · 本机数据</span>
+    <div class="r">
+      <a href="index.html">返回主站</a>
+      <a href="world/index.html">星火镇</a>
+      <button class="link" id="btnLogout" type="button">锁定退出</button>
+    </div>
+  </nav>
+
+  <div class="head">
+    <div>
+      <h1 id="hTitle">全部预约与排期</h1>
+      <p id="hSub">保留原版月视图排期日历、七状态审批流与 CSV 导出，同时整合十二分团看板、宣讲人工作台与审稿流。</p>
+    </div>
+    <div class="btns" id="headBtns">
+      <button class="btn" id="btnAddEvent" type="button">添加事件</button>
+      <button class="btn" id="btnCsv" type="button">导出 CSV</button>
+      <button class="btn dark" id="btnRefresh" type="button">刷新</button>
+    </div>
   </div>
-  <div id="app"></div>
+
+  <div class="segbar" role="tablist" aria-label="后台视图切换">
+    <button class="segbtn on" data-view="bookings" type="button">预约与排期</button>
+    <button class="segbtn" data-view="branches" type="button">十二分团看板</button>
+    <button class="segbtn" data-view="speaker" type="button">宣讲人工作台</button>
+    <button class="segbtn" data-view="scripts" type="button">磨稿与审稿流</button>
+  </div>
+
+  <!-- 视图 1：预约与排期（完整原版核心工作台） -->
+  <section id="view-bookings">
+    <div class="stats" id="stats"></div>
+
+    <div class="calbox">
+      <div class="calhd">
+        <b id="calTitle">—</b>
+        <button class="calbtn" id="calPrev" aria-label="上个月" type="button">‹</button>
+        <button class="calbtn" id="calNext" aria-label="下个月" type="button">›</button>
+        <button class="calbtn caltoday" id="calToday" type="button">今天</button>
+        <span class="calclear" id="calClear"></span>
+      </div>
+      <div class="calweek"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+      <div class="calgrid" id="calGrid"></div>
+    </div>
+
+    <div class="evsec">
+      <div class="evsec-hd"><b>活动 / 比赛 / 培训 / 实践</b><span id="evCount"></span></div>
+      <div class="evlist" id="evList"></div>
+    </div>
+
+    <div class="bar">
+      <input type="search" id="q" placeholder="搜单位、联系人、专题、单号…">
+      <select id="sort">
+        <option value="new">按提交时间（新→旧）</option>
+        <option value="date">按宣讲日期（近→远）</option>
+        <option value="status">按状态分组</option>
+      </select>
+      <span class="cnt" id="cnt"></span>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <!-- 视图 2：十二分团看板 -->
+  <section id="view-branches" style="display:none"></section>
+
+  <!-- 视图 3：宣讲人个人工作台 -->
+  <section id="view-speaker" style="display:none"></section>
+
+  <!-- 视图 4：磨稿与审稿流 -->
+  <section id="view-scripts" style="display:none"></section>
 </div>
 
-<script src="assets/config.js?v=20261224a"></script>
-<script src="assets/api.js?v=20261224a"></script>
-<script src="assets/site.js?v=20261224a"></script>
+<!-- 添加/编辑事件弹窗 -->
+<div class="modal" id="evModal" role="dialog" aria-modal="true" aria-labelledby="evModalTitle">
+  <div class="modalbox">
+    <h3 id="evModalTitle">添加事件</h3>
+    <input type="hidden" id="evId">
+    <div class="form-grid">
+      <div>
+        <label>类型</label>
+        <select id="evKind"><option>活动</option><option>比赛</option><option>培训</option><option>实践</option></select>
+      </div>
+      <div>
+        <label>日期 *</label>
+        <input id="evDate" type="date">
+      </div>
+      <div class="full">
+        <label>标题 *</label>
+        <input id="evTitleIn" placeholder="例：第十三期「筑言计划」第一期理论培训">
+      </div>
+      <div>
+        <label>开始时间</label>
+        <input id="evTime" type="time" value="14:00">
+      </div>
+      <div>
+        <label>结束时间</label>
+        <input id="evTime2" type="time" value="15:00">
+      </div>
+      <div>
+        <label>地点</label>
+        <input id="evPlace" placeholder="例：兴庆校区主楼 B 座 204">
+      </div>
+      <div>
+        <label>参与人数</label>
+        <input id="evPeople" inputmode="numeric" placeholder="选填">
+      </div>
+      <div>
+        <label>主办 / 分团</label>
+        <input id="evOrg" placeholder="例：学生微宣讲团">
+      </div>
+      <div>
+        <label>主讲 / 负责</label>
+        <input id="evSpeaker" placeholder="选填，多人用顿号隔开">
+      </div>
+      <div class="full">
+        <label>备注</label>
+        <textarea id="evNote" placeholder="选填"></textarea>
+      </div>
+    </div>
+    <div class="macts">
+      <button class="btn" type="button" id="evCancel">取消</button>
+      <button class="btn primary" type="button" id="evSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="assets/config.js?v=20261224h"></script>
+<script src="assets/api.js?v=20261224h"></script>
+<script src="assets/site.js?v=20261224h"></script>
 <script>
 (function(){
   const BOOK_KEY = 'xyyj_bookings_v1';
@@ -93,58 +338,110 @@
   const GATE_KEY = 'xyyj_admin_ok';
   const ACCESS_CODE = '8888';
 
+  const STATUS_LIST = ['全部','待受理','已受理','待讲师确认','已确认','已完成','已退回'];
+  const STATUS_STYLE = {
+    '待受理':     'background:#FFF3CD;color:#855B00',
+    '已受理':     'background:#E6F2FF;color:#1D528A',
+    '待讲师确认': 'background:#F3E8FF;color:#663399',
+    '已确认':     'background:#E4F5EC;color:#1D6340',
+    '已完成':     'background:#EFECE6;color:#4D463E',
+    '已退回':     'background:#FDECEC;color:#A12328',
+  };
+  const DOT_COLOR = {
+    '待受理':'#E0A100','已受理':'#2B74C7','待讲师确认':'#7A4FA3',
+    '已确认':'#2E7D5B','已完成':'#8C8378','已退回':'#D6303F'
+  };
+
   const $ = id => document.getElementById(id);
   const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const load = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : def; } catch(e){ return def; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
 
   const API_ON = !!(window.XYAPI && window.XYAPI.on);
-  let role = 'admin', tab = 'bookings', selBranch = 0, curSpeaker = '林知远';
+  let curView = 'bookings';
+  let statusFilter = '全部';
+  let calYear = new Date().getFullYear();
+  let calMonth = new Date().getMonth(); // 0-based
+  let selDate = '';
+  let selBranch = 0;
+  let curSpeaker = '林知远';
 
-  $('modeBadge').textContent = API_ON ? '多端后端已连接' : '静态演示模式（本机数据）';
-  if (API_ON) $('gateHint').textContent = '已连接宣讲团多端后端，请使用管理员密码登录（不会回退到本地演示码）。';
+  $('modeTag').textContent = API_ON ? '多端后端已连接' : '静态演示 · 本机数据';
+  if (API_ON) $('gateHint').textContent = '已连接宣讲团多端后端，请输入管理员密码登录（不会回退到本地演示码）。';
 
-  /* ── 安全门禁：后端启用时严禁回退到 8888 ── */
-  function unlock(){ $('gate').classList.add('off'); render(); }
-  async function tryGate(val){
+  function toast(msg){
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('on'), 2200);
+  }
+
+  function pad(n){ return String(n).padStart(2, '0'); }
+  function todayIso(){ const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+  function fmtDate(iso){ return iso ? iso.replace(/-/g, '.') : '待定'; }
+  function fmtCreated(s){
+    if (!s) return '—';
+    const d = new Date(s);
+    if (isNaN(d)) return String(s).slice(0, 16);
+    return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  /* ── 门禁（API 开启时绝不回退 8888） ── */
+  function unlock(){
+    $('gate').classList.add('off');
+    syncFromServer();
+    renderAll();
+  }
+  async function tryGate(v){
     $('gateErr').textContent = '';
     if (API_ON) {
       try {
-        await window.XYAPI.login('admin', val);
+        await window.XYAPI.login('admin', v);
         unlock();
       } catch(err) {
-        $('gateErr').textContent = (err && err.message) || '后端密码验证失败，禁止回退到本地演示码';
+        $('gateErr').textContent = (err && err.message) || '后端密码验证失败';
       }
       return;
     }
-    if (val === ACCESS_CODE) {
+    if (v === ACCESS_CODE) {
       try { sessionStorage.setItem(GATE_KEY, '1'); } catch(e){}
       unlock();
     } else {
-      $('gateErr').textContent = '演示访问码错误（默认 8888）';
+      $('gateErr').textContent = '访问码不对（静态演示模式默认 8888）';
     }
   }
   $('gateBtn').onclick = () => tryGate($('gateInput').value.trim());
   $('gateInput').addEventListener('keydown', e => { if (e.key === 'Enter') tryGate($('gateInput').value.trim()); });
   $('btnLogout').onclick = () => {
     try { sessionStorage.removeItem(GATE_KEY); } catch(e){}
-    if (window.XYAPI) window.XYAPI.logout();
+    if (window.XYAPI && window.XYAPI.logout) window.XYAPI.logout();
     $('gate').classList.remove('off');
     $('gateInput').value = '';
   };
-  if (API_ON ? window.XYAPI.hasToken() : sessionStorage.getItem(GATE_KEY) === '1') unlock();
+  if (API_ON ? (window.XYAPI.hasToken && window.XYAPI.hasToken()) : sessionStorage.getItem(GATE_KEY) === '1') {
+    unlock();
+  }
 
-  /* ── 角色切换 ── */
-  $('roleBar').querySelectorAll('[data-role]').forEach(b => b.onclick = () => {
-    role = b.dataset.role;
-    $('roleBar').querySelectorAll('[data-role]').forEach(x => x.classList.toggle('on', x === b));
-    render();
-  });
+  async function syncFromServer(){
+    if (!API_ON || !window.XYAPI) return;
+    try {
+      if (window.XYAPI.listBookings) {
+        const rows = await window.XYAPI.listBookings();
+        if (Array.isArray(rows)) save(BOOK_KEY, rows);
+      }
+      if (window.XYAPI.listEvents) {
+        const evs = await window.XYAPI.listEvents();
+        if (Array.isArray(evs)) save(EVT_KEY, evs);
+      }
+      renderAll();
+    } catch(e){ /* keep local cache */ }
+  }
 
-  /* ── 冲突雷达：检测同宣讲人、同日期、时间段重叠 ── */
+  /* ── 撞期检测 ── */
   function findConflicts(list){
     const bad = new Set();
-    const active = list.filter(b => b.speaker && b.date && b.status !== '已退回' && b.status !== '已取消' && b.status !== '已完成');
+    const active = list.filter(b => b.speaker && b.date && !['已退回','已完成','已取消'].includes(b.status));
     for (let i = 0; i < active.length; i++) {
       for (let j = i + 1; j < active.length; j++) {
         const a = active[i], b = active[j];
@@ -158,220 +455,422 @@
     return bad;
   }
 
-  function groupNotice(r){
-    return `【宣讲对接确认】单号 ${r.no}\n请 ${r.speaker || '待定讲师'} 与 ${r.org}（${r.name} / 微信 ${r.phone}）对接：\n时间：${r.date} ${r.time}–${r.time2}\n地点：${r.mode || '线下'} · ${r.place}\n主题：${r.topic}\n人数：${r.people} 人`;
+  /* ── 顶部分段视图切换 ── */
+  document.querySelectorAll('.segbtn').forEach(btn => {
+    btn.onclick = () => {
+      curView = btn.dataset.view;
+      document.querySelectorAll('.segbtn').forEach(b => b.classList.toggle('on', b === btn));
+      ['bookings','branches','speaker','scripts'].forEach(v => {
+        $('view-' + v).style.display = (v === curView) ? '' : 'none';
+      });
+      const titles = {
+        bookings: ['全部预约与排期', '保留原版月视图排期日历、七状态审批流与 CSV 导出，同时提供同讲师撞期提醒与一键复制群通知。'],
+        branches: ['十二分团看板', '按书院与学院分团汇总近一年宣讲场次、月报进度与关联预约记录。'],
+        speaker:  ['宣讲人个人工作台', '按宣讲人查看个人排期与已完成场次，也可在此直接提交讲稿进入审稿流。'],
+        scripts:  ['磨稿与审稿流', '汇总待审、待修改与已定稿讲稿，支持填写审稿意见并流转状态。'],
+      };
+      $('hTitle').textContent = titles[curView][0];
+      $('hSub').textContent = titles[curView][1];
+      renderAll();
+    };
+  });
+
+  /* ── 视图 1：原版七状态统计卡 ── */
+  function renderStats(all){
+    $('stats').innerHTML = STATUS_LIST.map(st => {
+      const cnt = st === '全部' ? all.length : all.filter(r => r.status === st).length;
+      return `<div class="stat ${statusFilter === st ? 'on' : ''}" data-st="${st}"><b>${cnt}</b><span>${st}</span></div>`;
+    }).join('');
+    $('stats').querySelectorAll('.stat').forEach(el => {
+      el.onclick = () => {
+        statusFilter = el.dataset.st;
+        renderBookings();
+      };
+    });
   }
 
-  function renderAdmin(){
-    const bookings = load(BOOK_KEY, []);
-    const events = load(EVT_KEY, []);
-    const scripts = load(SCR_KEY, []);
-    const conflicts = findConflicts(bookings);
-    const branches = (window.SITE && window.SITE.branches) || [];
-    const totalSessions = branches.reduce((s, b) => s + (b.sessions || 0), 0);
-    const totalPeople = branches.reduce((s, b) => s + (b.people || 0), 0);
+  /* ── 视图 1：原版交互式月视图排期日历 ── */
+  function renderCal(all, events){
+    $('calTitle').textContent = `${calYear} 年 ${calMonth + 1} 月`;
+    $('calClear').textContent = selDate ? `清除日期筛选（${selDate}）` : '';
+    const firstDay = new Date(calYear, calMonth, 1).getDay(); // 0=Sun
+    const offset = (firstDay + 6) % 7; // Mon=0
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+    const today = todayIso();
 
-    let html = `
-      <div class="grid4">
-        <div class="stat"><b>${bookings.length}</b><span>预约台账（冲突 ${conflicts.size}）</span></div>
-        <div class="stat"><b>${events.length}</b><span>全团活动与赛事档案</span></div>
-        <div class="stat"><b>${scripts.length}</b><span>讲稿磨稿审核池</span></div>
-        <div class="stat"><b>${branches.length}</b><span>纳管分团（近一年 ${totalSessions} 场）</span></div>
-      </div>
-      <div class="tabs">
-        <button class="tbtn${tab==='bookings'?' on':''}" data-t="bookings">预约排单与冲突雷达</button>
-        <button class="tbtn${tab==='events'?' on':''}" data-t="events">活动/培训/赛事台账</button>
-        <button class="tbtn${tab==='scripts'?' on':''}" data-t="scripts">讲稿审核中心</button>
-        <button class="tbtn${tab==='report'?' on':''}" data-t="report">十二分团考核与月报汇总</button>
-      </div>`;
-
-    if (tab === 'bookings') {
-      html += `<div class="card"><h2>预约排单台账 ${conflicts.size ? `<span class="pill red">⚠ 检测到 ${conflicts.size} 单时段冲突</span>` : ''}
-        <button type="button" class="btn" id="btnSeed">生成 2 条演示预约</button></h2>`;
-      if (!bookings.length) html += `<p style="color:#666;font-size:13px">暂无预约记录，可在主站提交或点右上角生成演示单体验冲突预警。</p>`;
-      bookings.forEach(r => {
-        const isBad = conflicts.has(r.no);
-        html += `<div class="list-item${isBad?' conflict':''}">
-          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
-            <div><span class="pill">${esc(r.no)}</span><span class="pill${r.status==='已确认'?'':''}">${esc(r.status)}</span>${isBad?'<span class="pill red">冲突预警：同人同时段重叠</span>':''}<b>${esc(r.org)}</b></div>
-            <div style="font-size:12px;color:#555">${esc(r.date)} ${esc(r.time)}–${esc(r.time2)} · ${esc(r.people)}人</div>
-          </div>
-          <div style="font-size:13px;margin:6px 0">主题：${esc(r.topic)} · 地点：${esc(r.place)} · 宣讲人：<b>${esc(r.speaker || '未指派')}</b></div>
-          <div class="row" style="margin:6px 0 0">
-            <input type="text" placeholder="指派宣讲人姓名" value="${esc(r.speaker || '')}" data-spk="${esc(r.no)}" style="width:150px">
-            <select data-st="${esc(r.no)}">
-              ${['待受理','已受理','待讲师确认','已确认','已完成','已退回'].map(s => `<option${r.status===s?' selected':''}>${s}</option>`).join('')}
-            </select>
-            <button type="button" class="btn grn" data-saveb="${esc(r.no)}">保存排单</button>
-            <button type="button" class="btn blu" data-copyg="${esc(r.no)}">复制建群通知</button>
-          </div>
-        </div>`;
-      });
-      html += `</div>`;
-    } else if (tab === 'events') {
-      html += `<div class="card"><h2>新增活动 / 培训 / 比赛 / 社会实践</h2>
-        <div class="row">
-          <select id="evType"><option>筑言计划培训</option><option>专题磨稿会</option><option>宣讲比赛</option><option>暑期社会实践</option></select>
-          <input id="evTitle" placeholder="活动名称（如：第十四期筑言计划）" style="flex:1;min-width:200px">
-          <input id="evDate" type="date">
-          <input id="evCount" type="number" placeholder="出勤人次" style="width:110px">
-          <button type="button" class="btn pri" id="evAdd">录入台账</button>
-        </div>
-        ${events.map(e => `<div class="list-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <div><span class="pill">${esc(e.type)}</span><b>${esc(e.title)}</b> <span style="font-size:12px;color:#555">${esc(e.date)} · ${esc(e.people || 0)} 人次</span></div>
-          <button type="button" class="btn" data-delev="${esc(e.id)}">删除</button>
-        </div>`).join('') || '<p style="font-size:13px;color:#666">暂无活动档案。</p>'}
-      </div>`;
-    } else if (tab === 'scripts') {
-      html += `<div class="card"><h2>讲稿磨稿审核中心</h2>
-        ${scripts.map(s => `<div class="list-item">
-          <div><span class="pill">${esc(s.status)}</span><b>《${esc(s.title)}》</b> · ${esc(s.speaker)} · ${esc(s.topic)}</div>
-          <p style="font-size:13px;color:#444;margin:6px 0">${esc(s.outline || '')}</p>
-          <div class="row" style="margin:0">
-            <input type="text" placeholder="填写磨稿批注" value="${esc(s.feedback || '')}" data-fb="${esc(s.id)}" style="flex:1">
-            <button type="button" class="btn grn" data-scok="${esc(s.id)}">通过入库</button>
-            <button type="button" class="btn pri" data-scno="${esc(s.id)}">退回修改</button>
-          </div>
-        </div>`).join('') || '<p style="font-size:13px;color:#666">暂无待审核讲稿，可在「宣讲人个人工作台」提交测试。</p>'}
-      </div>`;
-    } else {
-      const maxS = Math.max(1, ...branches.map(b => b.sessions || 0));
-      html += `<div class="card"><h2>十二分团近一年考核看板与月报简报
-        <button type="button" class="btn pri" id="btnCopyBrief">一键复制月报简报</button></h2>
-        <p style="font-size:13px;color:#555;margin-bottom:12px">累计覆盖：<b>${totalSessions}</b> 场 / <b>${totalPeople}</b> 人次（数据口径来自 2025.09–2026.08 月报统计表）</p>
-        ${branches.map(b => `<div class="bar-row">
-          <div style="width:180px;font-weight:600">${esc(b.name)}</div>
-          <div class="bar-track"><div class="bar-fill" style="width:${Math.round((b.sessions||0)*100/maxS)}%;background:${b.color||'#9E2B25'}"></div></div>
-          <div style="width:120px;text-align:right">${b.sessions||0} 场 / ${b.people||0} 人</div>
-        </div>`).join('')}
+    let html = '';
+    for (let i = 0; i < offset; i++) html += `<div class="calday empty"></div>`;
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = `${calYear}-${pad(calMonth+1)}-${pad(d)}`;
+      const dayBooks = all.filter(b => b.date === iso);
+      const dayEvs = events.filter(e => e.date === iso);
+      const total = dayBooks.length + dayEvs.length;
+      const dots = [
+        ...dayBooks.slice(0, 4).map(b => `<span class="dot" style="background:${DOT_COLOR[b.status] || '#888'}"></span>`),
+        ...dayEvs.slice(0, 3).map(() => `<span class="dot" style="background:#7A5C9E"></span>`)
+      ].join('');
+      const firstLbl = dayBooks[0] ? (dayBooks[0].org || dayBooks[0].topic) : (dayEvs[0] ? dayEvs[0].title : '');
+      html += `<div class="calday ${iso===today?'today':''} ${total?'has':''} ${selDate===iso?'on':''}" data-date="${iso}">
+        <span class="d">${d}</span>
+        ${total ? `<span class="cnt">${total}</span>` : ''}
+        <div class="dots">${dots}</div>
+        ${firstLbl ? `<div class="lbl">${esc(firstLbl)}</div>` : ''}
       </div>`;
     }
-
-    $('app').innerHTML = html;
-    $('app').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
-    const seedBtn = $('btnSeed');
-    if (seedBtn) seedBtn.onclick = () => {
-      const list = load(BOOK_KEY, []);
-      list.unshift(
-        { no:'XY20261224-001', org:'电气2501团支部', name:'李同学', phone:'li_2501', speaker:'林知远', audience:'支部团员', people:'35', date:'2026-12-28', time:'19:00', time2:'20:00', mode:'线下', place:'兴庆主楼A203', topic:'庆祝中国人民解放军建军100周年', status:'已确认' },
-        { no:'XY20261224-002', org:'能动2503团支部', name:'王同学', phone:'wang_2503', speaker:'林知远', audience:'支部团员', people:'40', date:'2026-12-28', time:'19:30', time2:'20:30', mode:'线下', place:'西二楼101', topic:'西迁精神永放光芒', status:'待讲师确认' }
-      );
-      save(BOOK_KEY, list); render();
-    };
-    $('app').querySelectorAll('[data-saveb]').forEach(b => b.onclick = () => {
-      const no = b.dataset.saveb;
-      const list = load(BOOK_KEY, []);
-      const item = list.find(x => x.no === no);
-      if (item) {
-        item.speaker = $('app').querySelector(`[data-spk="${no}"]`).value.trim();
-        item.status = $('app').querySelector(`[data-st="${no}"]`).value;
-        save(BOOK_KEY, list);
-        if (API_ON) window.XYAPI.patchBooking(no, { speaker: item.speaker, status: item.status }).catch(()=>{});
-        render();
-      }
+    $('calGrid').innerHTML = html;
+    $('calGrid').querySelectorAll('.calday[data-date]').forEach(el => {
+      el.onclick = () => {
+        selDate = (selDate === el.dataset.date) ? '' : el.dataset.date;
+        renderBookings();
+      };
     });
-    $('app').querySelectorAll('[data-copyg]').forEach(b => b.onclick = async () => {
-      const r = load(BOOK_KEY, []).find(x => x.no === b.dataset.copyg);
-      if (!r) return;
-      const msg = groupNotice(r);
-      try { await navigator.clipboard.writeText(msg); b.textContent = '已复制 ✓'; } catch(e){ prompt('复制建群文案：', msg); }
-    });
-    const evAdd = $('evAdd');
-    if (evAdd) evAdd.onclick = () => {
-      const title = $('evTitle').value.trim(), date = $('evDate').value;
-      if (!title || !date) return alert('请填写活动名称和日期');
-      const list = load(EVT_KEY, []);
-      list.unshift({ id: 'EV' + Date.now(), type: $('evType').value, title, date, people: +($('evCount').value || 0) });
-      save(EVT_KEY, list); render();
-    };
-    $('app').querySelectorAll('[data-delev]').forEach(b => b.onclick = () => {
-      save(load(EVT_KEY, []).filter(x => x.id !== b.dataset.delev)); render();
-    });
-    $('app').querySelectorAll('[data-scok],[data-scno]').forEach(b => b.onclick = () => {
-      const id = b.dataset.scok || b.dataset.scno;
-      const status = b.dataset.scok ? '已通过入库' : '需修改';
-      const list = load(SCR_KEY, []);
-      const sc = list.find(x => x.id === id);
-      if (sc) {
-        sc.status = status;
-        sc.feedback = $('app').querySelector(`[data-fb="${id}"]`).value.trim();
-        save(SCR_KEY, list); render();
-      }
-    });
-    const copyBrief = $('btnCopyBrief');
-    if (copyBrief) copyBrief.onclick = async () => {
-      const txt = `【学生微宣讲团月报简报】2025.09–2026.08 各分团累计宣讲 ${totalSessions} 场、覆盖 ${totalPeople} 人次。\n` + branches.map(b => `- ${b.name}：${b.sessions||0}场 / ${b.people||0}人次`).join('\n');
-      try { await navigator.clipboard.writeText(txt); copyBrief.textContent = '已复制简报 ✓'; } catch(e){ prompt('复制月报简报：', txt); }
-    };
   }
+  $('calPrev').onclick = () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderBookings(); };
+  $('calNext').onclick = () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderBookings(); };
+  $('calToday').onclick = () => { const d = new Date(); calYear = d.getFullYear(); calMonth = d.getMonth(); selDate = todayIso(); renderBookings(); };
+  $('calClear').onclick = () => { selDate = ''; renderBookings(); };
 
-  function renderBranch(){
-    const branches = (window.SITE && window.SITE.branches) || [];
-    const b = branches[selBranch] || branches[0];
-    if (!b) { $('app').innerHTML = '<div class="card">未加载分团数据。</div>'; return; }
-    $('app').innerHTML = `<div class="card">
-      <h2>分团工作台 <select id="brSel">${branches.map((x,i)=>`<option value="${i}"${i===selBranch?' selected':''}>${esc(x.name)}</option>`).join('')}</select></h2>
-      <div class="grid4">
-        <div class="stat"><b>${b.sessions||0}</b><span>近一年宣讲场次</span></div>
-        <div class="stat"><b>${b.people||0}</b><span>覆盖人次</span></div>
-        <div class="stat"><b>${(b.members||[]).length}</b><span>月报具名宣讲人</span></div>
-        <div class="stat"><b>${(b.topics||[]).length}</b><span>代表题目</span></div>
-      </div>
-      <p style="font-size:13px;margin-bottom:10px"><b>分团成员：</b>${esc((b.members||[]).join('、') || '暂无记录')}</p>
-      <p style="font-size:13px;margin-bottom:10px"><b>主要场合：</b>${esc(b.where || '')}</p>
-      <a href="branch.html?b=${selBranch}" target="_blank" class="btn pri" style="text-decoration:none;display:inline-block">查看分团对外主页 ›</a>
-    </div>`;
-    $('brSel').onchange = e => { selBranch = +e.target.value; render(); };
-  }
-
-  function renderSpeaker(){
-    const bookings = load(BOOK_KEY, []).filter(x => x.speaker === curSpeaker);
-    const scripts = load(SCR_KEY, []).filter(x => x.speaker === curSpeaker);
-    $('app').innerHTML = `<div class="card">
-      <h2>宣讲人个人工作台 <input id="spkName" value="${esc(curSpeaker)}" style="width:160px"></h2>
-      <div class="grid4">
-        <div class="stat"><b>${bookings.length}</b><span>我的排单数</span></div>
-        <div class="stat"><b>${bookings.filter(x=>x.status==='已完成').length}</b><span>已完成场次</span></div>
-        <div class="stat"><b>${scripts.length}</b><span>已提交讲稿</span></div>
-        <div class="stat"><b>${scripts.filter(x=>x.status==='已通过入库').length}</b><span>已通过入库</span></div>
-      </div>
-      <h3 style="font-size:15px;margin:10px 0 8px">我的宣讲课表</h3>
-      ${bookings.map(r => `<div class="list-item">
-        <div><span class="pill">${esc(r.status)}</span><b>${esc(r.org)}</b> · ${esc(r.date)} ${esc(r.time)}–${esc(r.time2)}</div>
-        <div style="font-size:13px;margin:5px 0">主题：${esc(r.topic)} · 地点：${esc(r.place)}</div>
-        <div class="row" style="margin:4px 0 0">
-          <button type="button" class="btn grn" data-ok="${esc(r.no)}">确认接单</button>
-          <button type="button" class="btn blu" data-done="${esc(r.no)}">标记已完成</button>
+  /* ── 视图 1：活动 / 比赛 / 培训 / 实践 ── */
+  function renderEvents(events){
+    const rows = selDate ? events.filter(e => e.date === selDate) : [...events].sort((a,b) => (a.date||'').localeCompare(b.date||''));
+    $('evCount').textContent = selDate ? `${selDate} · ${rows.length} 项` : `共 ${rows.length} 项`;
+    if (!rows.length) {
+      $('evList').innerHTML = `<div class="empty-box">${selDate ? '这一天暂无活动 / 比赛 / 培训' : '还没有活动、比赛或培训记录，点击右上角「添加事件」即可新增并同步到日历。'}</div>`;
+      return;
+    }
+    $('evList').innerHTML = rows.map(e => `
+      <div class="evitem">
+        <div class="row1">
+          <span class="evkind">${esc(e.kind || '活动')}</span>
+          <span class="ttl">${esc(e.title)}</span>
+          <span class="when">${fmtDate(e.date)} ${esc(e.time || '')}${e.time2 ? '–' + esc(e.time2) : ''}</span>
         </div>
-      </div>`).join('') || '<p style="font-size:13px;color:#666">当前姓名下暂无排单。</p>'}
-      <h3 style="font-size:15px;margin:16px 0 8px">提交新讲稿（进入磨稿审核流）</h3>
-      <div class="row">
-        <input id="scTitle" placeholder="讲稿题目" style="flex:1;min-width:180px">
-        <input id="scTopic" placeholder="所属专题" value="庆祝中国人民解放军建军100周年" style="min-width:220px">
-      </div>
-      <textarea id="scOutline" rows="2" placeholder="填写讲稿提纲或核心案例..." style="width:100%;margin-bottom:8px"></textarea>
-      <button type="button" class="btn pri" id="scSubmit">提交讲稿审核</button>
-    </div>`;
-    $('spkName').onchange = e => { curSpeaker = e.target.value.trim(); render(); };
-    $('app').querySelectorAll('[data-ok],[data-done]').forEach(b => b.onclick = () => {
-      const no = b.dataset.ok || b.dataset.done;
-      const list = load(BOOK_KEY, []);
-      const r = list.find(x => x.no === no);
-      if (r) { r.status = b.dataset.ok ? '已确认' : '已完成'; save(BOOK_KEY, list); render(); }
+        <div class="meta">${[e.place && '地点：'+esc(e.place), e.org && '主办：'+esc(e.org), e.speaker && '负责：'+esc(e.speaker), e.people && '人数：'+esc(e.people)].filter(Boolean).join(' · ') || '暂无附加信息'}${e.note ? '<br>备注：'+esc(e.note) : ''}</div>
+        <div class="acts">
+          <button type="button" data-edit="${esc(e.id)}">编辑</button>
+          <button type="button" class="danger" data-del="${esc(e.id)}">删除</button>
+        </div>
+      </div>`).join('');
+    $('evList').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openEvent(b.dataset.edit));
+    $('evList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+      if (!confirm('确认删除这条事件吗？')) return;
+      const next = load(EVT_KEY, []).filter(x => x.id !== b.dataset.del);
+      save(EVT_KEY, next);
+      if (API_ON && window.XYAPI.deleteEvent) window.XYAPI.deleteEvent(b.dataset.del).catch(()=>{});
+      toast('已删除事件');
+      renderBookings();
     });
+  }
+
+  /* ── 视图 1：预约列表（带撞期提醒与复制群通知） ── */
+  function renderBookings(){
+    const all = load(BOOK_KEY, []);
+    const events = load(EVT_KEY, []);
+    renderStats(all);
+    renderCal(all, events);
+    renderEvents(events);
+
+    const conflicts = findConflicts(all);
+    const q = $('q').value.trim().toLowerCase();
+    const sortMode = $('sort').value;
+    let rows = all.filter(r => {
+      if (statusFilter !== '全部' && r.status !== statusFilter) return false;
+      if (selDate && r.date !== selDate) return false;
+      if (q) {
+        const hay = `${r.no} ${r.org} ${r.contact} ${r.topic} ${r.speaker} ${r.place}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    if (sortMode === 'date') rows.sort((a,b) => (a.date||'9999').localeCompare(b.date||'9999'));
+    else if (sortMode === 'status') rows.sort((a,b) => STATUS_LIST.indexOf(a.status) - STATUS_LIST.indexOf(b.status));
+    else rows.sort((a,b) => String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+
+    $('cnt').textContent = `显示 ${rows.length} / ${all.length} 条${conflicts.size ? ` · 含 ${conflicts.size} 条时间撞期` : ''}`;
+
+    if (!rows.length) {
+      $('list').innerHTML = `<div class="empty-box">
+        <p style="margin-bottom:12px">当前筛选下没有预约单。</p>
+        <button class="btn" id="seed" type="button">生成三条演示数据</button>
+      </div>`;
+      const sd = $('seed');
+      if (sd) sd.onclick = seedDemo;
+      return;
+    }
+
+    $('list').innerHTML = rows.map(r => {
+      const cf = conflicts.has(r.no);
+      const stStyle = STATUS_STYLE[r.status] || 'background:#EEE;color:#333';
+      const acts = [];
+      if (r.status === '待受理') {
+        acts.push(`<button class="primary" data-act="已受理" data-no="${esc(r.no)}">受理</button>`);
+        acts.push(`<button class="danger" data-act="已退回" data-no="${esc(r.no)}">退回</button>`);
+      } else if (r.status === '已受理') {
+        acts.push(`<button class="primary" data-act="待讲师确认" data-no="${esc(r.no)}">提交讲师确认</button>`);
+        acts.push(`<button class="danger" data-act="已退回" data-no="${esc(r.no)}">退回</button>`);
+      } else if (r.status === '待讲师确认') {
+        acts.push(`<button class="primary" data-act="已确认" data-no="${esc(r.no)}">讲师已确认</button>`);
+        acts.push(`<button class="danger" data-act="已退回" data-no="${esc(r.no)}">退回</button>`);
+      } else if (r.status === '已确认') {
+        acts.push(`<button class="primary" data-act="已完成" data-no="${esc(r.no)}">标记已完成</button>`);
+        acts.push(`<button class="danger" data-act="已退回" data-no="${esc(r.no)}">退回</button>`);
+      } else if (r.status === '已退回') {
+        acts.push(`<button data-act="待受理" data-no="${esc(r.no)}">重新受理</button>`);
+      }
+      acts.push(`<button data-copy="${esc(r.no)}">复制群通知</button>`);
+
+      return `<div class="item ${cf ? 'conflict' : ''}">
+        <div class="row1">
+          <span class="no">${esc(r.no)}</span>
+          <span class="st" style="${stStyle}">${esc(r.status)}</span>
+          ${cf ? `<span class="cf-pill">时间撞期提醒</span>` : ''}
+          <span style="margin-left:auto;font-size:11.5px;color:var(--muted)">提交于 ${fmtCreated(r.createdAt)}</span>
+        </div>
+        <div class="org">${esc(r.org || '未填写单位')}</div>
+        <div class="meta">
+          <b>专题：</b>${esc(r.topic || '—')}　
+          <b>时间：</b>${fmtDate(r.date)} ${esc(r.time || '')}${r.time2 ? '–'+esc(r.time2) : ''}　
+          <b>地点：</b>${esc(r.place || '待定')}<br>
+          <b>主讲：</b>${esc(r.speaker || '待指派')}　
+          <b>联系人：</b>${esc(r.contact || '—')} ${r.wx ? '（微信：'+esc(r.wx)+'）' : ''}　
+          <b>人数：</b>${esc(r.people || '—')}
+        </div>
+        ${r.note ? `<div class="note ${r.status==='已退回'?'reject':''}">备注 / 意见：${esc(r.note)}</div>` : ''}
+        <div class="acts">${acts.join('')}</div>
+      </div>`;
+    }).join('');
+
+    $('list').querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
+      const no = b.dataset.no, nextSt = b.dataset.act;
+      const list = load(BOOK_KEY, []);
+      const hit = list.find(x => x.no === no);
+      if (!hit) return;
+      if (nextSt === '已退回') {
+        const reason = prompt('请输入退回原因（选填）：', hit.note || '');
+        if (reason === null) return;
+        hit.note = reason;
+      }
+      hit.status = nextSt;
+      save(BOOK_KEY, list);
+      if (API_ON && window.XYAPI.updateBooking) window.XYAPI.updateBooking(no, { status: nextSt, note: hit.note }).catch(()=>{});
+      toast(`已更新为「${nextSt}」`);
+      renderBookings();
+    });
+
+    $('list').querySelectorAll('[data-copy]').forEach(b => b.onclick = () => {
+      const r = load(BOOK_KEY, []).find(x => x.no === b.dataset.copy);
+      if (!r) return;
+      const msg = `【宣讲排期通知】\n单号：${r.no}\n单位：${r.org}\n专题：${r.topic}\n时间：${r.date} ${r.time || ''}${r.time2 ? '–'+r.time2 : ''}\n地点：${r.place || '待定'}\n主讲人：${r.speaker || '待指派'}\n联系人：${r.contact || ''}（${r.wx || ''}）\n当前状态：${r.status}`;
+      navigator.clipboard?.writeText(msg).then(() => toast('已复制群通知文案')).catch(() => prompt('请复制以下文案：', msg));
+    });
+  }
+
+  $('q').oninput = renderBookings;
+  $('sort').onchange = renderBookings;
+
+  function seedDemo(){
+    const d = todayIso();
+    const demo = [
+      { no:'XJ-202612-001', status:'待受理', org:'能动学院研一党支部', topic:'西迁精神与双碳青年担当', date:d, time:'14:00', time2:'15:30', place:'兴庆校区中二 1200', people:'85', speaker:'林知远', contact:'张同学', wx:'zhang_nd', note:'', createdAt:new Date().toISOString() },
+      { no:'XJ-202612-002', status:'已确认', org:'电信学部本科生支部', topic:'庆祝中国人民解放军建军100周年', date:d, time:'14:30', time2:'16:00', place:'创新港涵英楼 5-102', people:'120', speaker:'林知远', contact:'李同学', wx:'li_dx', note:'已确认配接驳车（此条与 001 故意撞期用于演示雷达）', createdAt:new Date().toISOString() },
+      { no:'XJ-202612-003', status:'已受理', org:'医学部仁心团支部', topic:'《种树的人》延安南沟实践故事', date:d, time:'19:00', time2:'20:15', place:'雁塔校区护理楼报告厅', people:'60', speaker:'苏晚晴', contact:'王同学', wx:'wang_yx', note:'', createdAt:new Date().toISOString() },
+    ];
+    save(BOOK_KEY, demo);
+    toast('已生成三条演示数据（含撞期提醒）');
+    renderBookings();
+  }
+
+  /* ── 视图 2：十二分团看板 ── */
+  function renderBranches(){
+    const branches = (window.SITE && Array.isArray(window.SITE.branches)) ? window.SITE.branches : [];
+    const totalList = branches.map((b, i) => ({
+      i, name: b.name || `分团 ${i+1}`,
+      total: Number(b.sessions ?? b.total ?? b.count ?? 0),
+      people: Number(b.people || 0)
+    }));
+    const maxVal = Math.max(1, ...totalList.map(x => x.total));
+    const allBookings = load(BOOK_KEY, []);
+    const cur = totalList[selBranch];
+    const related = cur ? allBookings.filter(r => (r.org || '').includes(cur.name.slice(0,2))) : [];
+
+    $('view-branches').innerHTML = `
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+          <div>
+            <h2>十二分团年度宣讲场次总览</h2>
+            <p class="sub" style="margin-bottom:0">数据读取自 site.js 月报台账，保持与主站分团页口径一致。</p>
+          </div>
+          <button class="btn primary" id="btnCopyBrief" type="button">复制分团月报汇总</button>
+        </div>
+        ${totalList.map(x => `
+          <div class="bar-row">
+            <span class="bar-name">${esc(x.name)}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.round(x.total/maxVal*100)}%"></div></div>
+            <span class="bar-val">${x.total} 场</span>
+          </div>`).join('')}
+      </div>
+      <div class="panel">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+          <h2 style="margin:0">按分团筛选关联预约</h2>
+          <select class="field" id="brSel">${totalList.map(x => `<option value="${x.i}" ${x.i===selBranch?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
+        </div>
+        ${related.length ? related.map(r => `<div class="item" style="border:1px solid var(--line);border-radius:10px;margin-bottom:8px"><div class="org">${esc(r.org)} · ${esc(r.topic)}</div><div class="meta">${fmtDate(r.date)} ${esc(r.time||'')} · ${esc(r.status)}</div></div>`).join('') : `<div class="empty-box">当前分团暂无匹配预约单（可在「预约与排期」中新增或生成演示数据）。</div>`}
+      </div>`;
+    $('brSel').onchange = e => { selBranch = Number(e.target.value); renderBranches(); };
+    $('btnCopyBrief').onclick = () => {
+      const txt = `【学生微宣讲团十二分团场次汇总】\n` + totalList.map((x,i) => `${i+1}. ${x.name}：${x.total} 场`).join('\n');
+      navigator.clipboard?.writeText(txt).then(() => toast('已复制十二分团汇总')).catch(() => prompt('请复制：', txt));
+    };
+  }
+
+  /* ── 视图 3：宣讲人个人工作台 ── */
+  function renderSpeaker(){
+    const speakers = (window.SITE && Array.isArray(window.SITE.speakers)) ? window.SITE.speakers.map(s => s.name) : ['林知远','苏晚晴','陈思源'];
+    if (!speakers.includes(curSpeaker) && speakers.length) curSpeaker = speakers[0];
+    const myBooks = load(BOOK_KEY, []).filter(r => r.speaker === curSpeaker);
+    $('view-speaker').innerHTML = `
+      <div class="panel">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+          <h2 style="margin:0">宣讲人个人排期</h2>
+          <select class="field" id="spkSel">${speakers.map(n => `<option value="${esc(n)}" ${n===curSpeaker?'selected':''}>${esc(n)}</option>`).join('')}</select>
+        </div>
+        ${myBooks.length ? myBooks.map(r => `<div class="item" style="border:1px solid var(--line);border-radius:10px;margin-bottom:8px">
+          <div class="row1"><span class="no">${esc(r.no)}</span><span class="st" style="${STATUS_STYLE[r.status]||''}">${esc(r.status)}</span></div>
+          <div class="org">${esc(r.org)} · ${esc(r.topic)}</div>
+          <div class="meta">${fmtDate(r.date)} ${esc(r.time||'')} · ${esc(r.place||'待定')}</div>
+        </div>`).join('') : `<div class="empty-box">${esc(curSpeaker)} 当前名下暂无排期。</div>`}
+      </div>
+      <div class="panel">
+        <h2>提交讲稿进入审稿流</h2>
+        <p class="sub">提交后将出现在「磨稿与审稿流」标签页，负责人可填写意见并通过或退回修改。</p>
+        <div class="form-grid">
+          <div><label>讲稿标题 *</label><input id="scTitle" placeholder="例：《强军百年》青年微宣讲定稿"></div>
+          <div><label>所属专题</label><input id="scTopic" placeholder="例：庆祝中国人民解放军建军100周年"></div>
+          <div class="full"><label>核心摘要 / 提纲</label><textarea id="scNote" placeholder="简述核心论点、一线案例与预计时长"></textarea></div>
+        </div>
+        <div style="margin-top:12px"><button class="btn primary" id="scSubmit" type="button">提交审稿</button></div>
+      </div>`;
+    $('spkSel').onchange = e => { curSpeaker = e.target.value; renderSpeaker(); };
     $('scSubmit').onclick = () => {
       const title = $('scTitle').value.trim();
-      if (!title) return alert('请填写讲稿题目');
-      const list = load(SCR_KEY, []);
-      list.unshift({ id: 'SC' + Date.now(), speaker: curSpeaker, title, topic: $('scTopic').value.trim(), outline: $('scOutline').value.trim(), status: '待审核', feedback: '' });
-      save(SCR_KEY, list); render();
+      if (!title) { toast('请先填写讲稿标题'); return; }
+      const item = {
+        id: 'SC-' + Date.now(),
+        author: curSpeaker,
+        title,
+        topic: $('scTopic').value.trim() || '未分类专题',
+        note: $('scNote').value.trim(),
+        status: '待审稿',
+        review: '',
+        createdAt: new Date().toISOString()
+      };
+      const next = [item, ...load(SCR_KEY, [])];
+      save(SCR_KEY, next);
+      toast('已提交至磨稿与审稿流');
+      $('scTitle').value = ''; $('scTopic').value = ''; $('scNote').value = '';
     };
   }
 
-  function render(){
-    if (role === 'admin') renderAdmin();
-    else if (role === 'branch') renderBranch();
-    else renderSpeaker();
+  /* ── 视图 4：磨稿与审稿流 ── */
+  function renderScripts(){
+    const list = load(SCR_KEY, []);
+    $('view-scripts').innerHTML = `
+      <div class="panel">
+        <h2>磨稿与审稿队列（共 ${list.length} 篇）</h2>
+        <p class="sub">可对宣讲人提交的讲稿填写具体修改意见，标记为「已通过」或「退回修改」。</p>
+        ${list.length ? list.map(s => `
+          <div class="item" style="border:1px solid var(--line);border-radius:12px;margin-bottom:10px">
+            <div class="row1">
+              <span class="st" style="${s.status==='已通过'?'background:#E4F5EC;color:#1D6340':s.status==='退回修改'?'background:#FDECEC;color:#A12328':'background:#FFF3CD;color:#855B00'}">${esc(s.status)}</span>
+              <b>${esc(s.title)}</b>
+              <span style="margin-left:auto;font-size:11.5px;color:var(--muted)">${esc(s.author)} · ${fmtCreated(s.createdAt)}</span>
+            </div>
+            <div class="meta"><b>专题：</b>${esc(s.topic)}${s.note ? '<br><b>提纲：</b>'+esc(s.note) : ''}</div>
+            ${s.review ? `<div class="note ${s.status==='退回修改'?'reject':''}">审稿意见：${esc(s.review)}</div>` : ''}
+            <div class="acts">
+              <button class="primary" data-sr="已通过" data-id="${esc(s.id)}">审稿通过</button>
+              <button class="danger" data-sr="退回修改" data-id="${esc(s.id)}">退回修改</button>
+            </div>
+          </div>`).join('') : `<div class="empty-box">暂无待审讲稿，可以在「宣讲人工作台」标签页提交一篇讲稿体验完整流程。</div>`}
+      </div>`;
+    $('view-scripts').querySelectorAll('[data-sr]').forEach(b => b.onclick = () => {
+      const id = b.dataset.id, st = b.dataset.sr;
+      const arr = load(SCR_KEY, []);
+      const hit = arr.find(x => x.id === id);
+      if (!hit) return;
+      const msg = prompt(`请输入「${st}」意见（选填）：`, hit.review || '');
+      if (msg === null) return;
+      hit.status = st; hit.review = msg;
+      save(SCR_KEY, arr);
+      toast(`已标记为「${st}」`);
+      renderScripts();
+    });
+  }
+
+  /* ── 弹窗：添加/编辑事件 ── */
+  function openEvent(id){
+    const hit = id ? load(EVT_KEY, []).find(x => x.id === id) : null;
+    $('evModalTitle').textContent = hit ? '编辑事件' : '添加事件';
+    $('evId').value = hit ? hit.id : '';
+    $('evKind').value = hit ? hit.kind : '活动';
+    $('evTitleIn').value = hit ? hit.title : '';
+    $('evDate').value = hit ? hit.date : (selDate || todayIso());
+    $('evTime').value = hit ? (hit.time || '14:00') : '14:00';
+    $('evTime2').value = hit ? (hit.time2 || '15:00') : '15:00';
+    $('evPlace').value = hit ? (hit.place || '') : '';
+    $('evPeople').value = hit ? (hit.people || '') : '';
+    $('evOrg').value = hit ? (hit.org || '') : '';
+    $('evSpeaker').value = hit ? (hit.speaker || '') : '';
+    $('evNote').value = hit ? (hit.note || '') : '';
+    $('evModal').classList.add('on');
+  }
+  function closeEvent(){ $('evModal').classList.remove('on'); }
+  $('btnAddEvent').onclick = () => openEvent('');
+  $('evCancel').onclick = closeEvent;
+  $('evModal').onclick = e => { if (e.target === $('evModal')) closeEvent(); };
+  $('evSave').onclick = () => {
+    const title = $('evTitleIn').value.trim();
+    const date = $('evDate').value;
+    if (!title || !date) { toast('请填写事件标题和日期'); return; }
+    const id = $('evId').value || ('EV-' + Date.now());
+    const obj = {
+      id, kind: $('evKind').value, title, date,
+      time: $('evTime').value, time2: $('evTime2').value,
+      place: $('evPlace').value.trim(), people: $('evPeople').value.trim(),
+      org: $('evOrg').value.trim(), speaker: $('evSpeaker').value.trim(),
+      note: $('evNote').value.trim()
+    };
+    const arr = load(EVT_KEY, []).filter(x => x.id !== id);
+    arr.push(obj);
+    save(EVT_KEY, arr);
+    if (API_ON && window.XYAPI.saveEvent) window.XYAPI.saveEvent(obj).catch(()=>{});
+    closeEvent();
+    toast('已保存事件并同步到日历');
+    renderBookings();
+  };
+
+  /* ── CSV 导出与刷新 ── */
+  $('btnCsv').onclick = () => {
+    const rows = load(BOOK_KEY, []);
+    if (!rows.length) { toast('暂无预约数据可导出'); return; }
+    const header = ['单号','状态','单位','专题','日期','开始时间','结束时间','地点','人数','主讲人','联系人','微信号','备注','提交时间'];
+    const lines = [header.join(',')].concat(rows.map(r => [
+      r.no, r.status, r.org, r.topic, r.date, r.time, r.time2, r.place, r.people, r.speaker, r.contact, r.wx, r.note, r.createdAt
+    ].map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(',')));
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `宣讲预约台账-${todayIso()}.csv`;
+    a.click();
+    toast('已导出 CSV 台账');
+  };
+  $('btnRefresh').onclick = () => { syncFromServer(); renderAll(); toast('已刷新最新数据'); };
+
+  function renderAll(){
+    if (curView === 'bookings') renderBookings();
+    else if (curView === 'branches') renderBranches();
+    else if (curView === 'speaker') renderSpeaker();
+    else if (curView === 'scripts') renderScripts();
   }
 })();
 </script>
