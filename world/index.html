@@ -21,14 +21,17 @@
     .host-dock button.red { background: #9E2B25; color: #fff; }
     .host-dock a:active, .host-dock button:active { transform: translate(1px, 1px); box-shadow: 2px 2px 0 #1E1B18; }
     @media (max-width: 760px) {
-      .host-dock { top: auto; bottom: 14px; left: auto; right: 12px; transform: none; flex-direction: column; align-items: flex-end; gap: 8px; }
-      .host-dock .dock-toggle { display: block; }
-      .host-dock-items { display: none; flex-direction: column; align-items: flex-end; }
+      .host-dock {
+        top: 168px; left: 10px; bottom: auto; right: auto; transform: none;
+        flex-direction: column-reverse; align-items: flex-start; gap: 6px;
+      }
+      .host-dock .dock-toggle { display: block; padding: 5px 10px; font-size: 11px; }
+      .host-dock-items { display: none; flex-direction: column; align-items: flex-start; gap: 6px; }
       .host-dock.open .host-dock-items { display: flex; }
     }
   </style>
-  <script type="module" crossorigin src="./assets/index-BvtRkcdC.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CSx3avny.css">
+  <script type="module" crossorigin src="./assets/index-BQ31zXNe.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BteTfta5.css">
 </head>
 <body>
   <div id="root"></div>
