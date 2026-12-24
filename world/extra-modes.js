@@ -84,10 +84,10 @@
       { id: 1, name: '雁塔校区', x: 450, y: 195, color: PAL.blue },
       { id: 2, name: '创新港',   x: 720, y: 195, color: PAL.green }
     ];
-    const TOPICS = ['西迁精神', '长征90周年', '党的创新理论', '科创报国'];
+    const TOPICS = ['西迁精神', '建军百年', '党的创新理论', '科创报国'];
     const SPEAKERS = [
       { id: 0, name: '林同学', spec: '西迁精神', campus: 0, busy: 0 },
-      { id: 1, name: '苏同学', spec: '长征90周年', campus: 1, busy: 0 },
+      { id: 1, name: '苏同学', spec: '建军百年', campus: 1, busy: 0 },
       { id: 2, name: '陈同学', spec: '党的创新理论', campus: 2, busy: 0 },
       { id: 3, name: '周同学', spec: '科创报国', campus: 0, busy: 0 }
     ];
@@ -262,7 +262,7 @@
       { name: '实验室科研对比图', type: '数据图表', base: 22, desc: '用一组真实成果数据支撑青年报国担当' },
       { name: '学长支教日记', type: '身边故事', base: 22, desc: '以真实同龄人经历拉近与听众的距离' },
       { name: '举手快问快答', type: '互动快问', base: 20, desc: '抛出趣味小问题把全场注意力拉回来' },
-      { name: '长征胜利史料卡', type: '历史绘本', base: 22, desc: '还原白玉烈士陵园与过山庙村感人细节' },
+      { name: '建军百年史料卡', type: '历史绘本', base: 22, desc: '重温南昌起义与人民军队光辉历程' },
       { name: '科创报国一线采访', type: '科创故事', base: 24, desc: '讲述团队攻克卡脖子难题的真实经历' },
       { name: '铿锵金句收尾', type: '金句收尾', base: 25, desc: '总结全场主旨，把情绪推向掌声高潮' }
     ];
@@ -349,7 +349,7 @@
     cancelAnimationFrame(raf);
     titleEl.textContent = '星火镇宣讲纪念票根 · 生成与保存 PNG';
     const TOPICS = [
-      '西迁精神永放光芒', '纪念中国工农红军长征胜利90周年', '西安交通大学建校130周年暨西迁70周年',
+      '西迁精神永放光芒', '庆祝中国人民解放军建军100周年', '西安交通大学建校130周年暨西迁70周年',
       '习近平新时代中国特色社会主义思想的生动实践', '新质生产力', '“大先生”系列', '传承“两弹一星”精神'
     ];
     bodyEl.innerHTML = `
@@ -371,6 +371,14 @@
       const badges = (window.SparkGamesV2 && window.SparkGamesV2.readBadges()) || {};
       const wonCnt = Object.keys(badges).filter(k => badges[k] && badges[k].won).length;
       const extra = loadExtra();
+      let outerTxt = '';
+      try {
+        const ms = JSON.parse(localStorage.getItem('xyyj_maps') || '{}');
+        const tags = [];
+        if (ms.nangou && ms.nangou.medal) tags.push('南沟实践');
+        if (ms.army100 && ms.army100.medal) tags.push('建军百年');
+        outerTxt = tags.length ? ` · 勋章：${tags.join('/')}` : '';
+      } catch(e){}
       const today = new Date().toISOString().slice(0, 10);
 
       // 纸底与锯齿边框
@@ -414,7 +422,7 @@
       ctx.fillStyle = PAL.ink; ctx.font = 'bold 22px sans-serif';
       ctx.fillText(nick, 500, 220);
       ctx.fillText(topic.length > 22 ? topic.slice(0, 22) + '…' : topic, 500, 275);
-      ctx.fillText(`舞台徽章 ${wonCnt} 枚 · 派单最高 ${extra.dispatchBest || 0} · 磨稿最高 ${extra.cardBest || 0}`, 500, 330);
+      ctx.fillText(`舞台徽章 ${wonCnt} 枚 · 派单 ${extra.dispatchBest || 0} · 磨稿 ${extra.cardBest || 0}${outerTxt}`, 500, 330);
       ctx.fillText(`${today} · 西安交通大学学生微宣讲团`, 500, 385);
 
       // 印泥红圆章

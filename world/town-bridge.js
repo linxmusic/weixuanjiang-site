@@ -1,11 +1,11 @@
-﻿/* 星火镇 · 真数据桥接层：把 Playground/小镇交互挂载点连回主站 SITE 与 XYAPI */
+/* 星火镇 · 真数据桥接层：把 Playground/小镇交互挂载点连回主站 SITE 与 XYAPI */
 (function(){
   const BOOK_KEY = 'xyyj_bookings_v1';
 
-  const FORM_TOPICS = [
+  const FORM_TOPICS = (window.SITE && Array.isArray(window.SITE.formTopics) && window.SITE.formTopics.length) ? window.SITE.formTopics : [
     '主题一：习近平新时代中国特色社会主义思想的生动实践',
     '主题二：西迁精神永放光芒',
-    '主题三：纪念中国工农红军长征胜利90周年',
+    '主题三：庆祝中国人民解放军建军100周年',
     '主题四：西安交通大学建校130周年暨西迁70周年',
     '主题五：弘扬伟大抗战精神',
     '主题六：铸就精神丰碑，奔赴复兴伟业',
@@ -293,4 +293,3 @@
 
   window.TownBridge = { open, closeModal };
 })();
-

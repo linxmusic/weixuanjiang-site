@@ -118,6 +118,10 @@ h1{font-family:var(--serif);font-size:44px;line-height:1.22;font-weight:400;lett
 <script>
 const BR = (window.SITE && window.SITE.branches) || [];
 const qs = new URLSearchParams(location.search);
+const backLink = document.querySelector('.top .back');
+if (backLink && (qs.get('from') === 'm' || /m\.html/i.test(document.referrer || ''))) {
+  backLink.setAttribute('href', 'm.html');
+}
 let idx = parseInt(qs.get('b'), 10);
 if (!(idx >= 0 && idx < BR.length)) idx = 0;
 const b = BR[idx] || null;

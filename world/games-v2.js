@@ -781,7 +781,7 @@
     const SLIDES = [
       { id: 0, title: '1956 西迁专列', tag: '交通大学西迁', icon: '🚂', color: '#9E2B25' },
       { id: 1, title: '延安南沟苹果', tag: '绿水青山答卷', icon: '🍎', color: '#5D8A58' },
-      { id: 2, title: '长征胜利90周年', tag: '赓续红色血脉', icon: '🚩', color: '#B44332' },
+      { id: 2, title: '1927 建军百年', tag: '赓续红色血脉', icon: '🚩', color: '#B44332' },
       { id: 3, title: '筑言计划十三期', tag: '宣讲骨干培训', icon: '🎙️', color: '#3F628F' },
       { id: 4, title: '新质生产力', tag: '科创报国专题', icon: '⚡', color: '#C68B24' },
       { id: 5, title: '星火约讲平台', tag: '全校宣讲调度', icon: '📜', color: '#6B4423' }

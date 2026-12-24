@@ -425,7 +425,7 @@ h1 mark{background:linear-gradient(180deg,transparent 58%,var(--mark) 58%);color
           <div class="hd"><div class="dot">✎</div><div><b>预约单</b><em>提交后由工作人员联系</em></div></div>
           <div class="tk"><span class="k">单位</span><span class="v">微电子 2505 团支部</span></div>
           <div class="tk"><span class="k">人数</span><span class="v">32 人</span></div>
-          <div class="tk"><span class="k">主题</span><span class="v"><span class="chip"><i></i>纪念中国工农红军长征胜利 90 周年</span></span></div>
+          <div class="tk"><span class="k">主题</span><span class="v"><span class="chip"><i></i>庆祝中国人民解放军建军 100 周年</span></span></div>
           <div class="tk"><span class="k">时间</span><span class="v">11 月 12 日 · 19:00</span></div>
           <div class="tk"><span class="k">形式</span><span class="v">线下 · 会议室</span></div>
         </div>
@@ -439,7 +439,7 @@ h1 mark{background:linear-gradient(180deg,transparent 58%,var(--mark) 58%);color
               <b>林知远</b>
               <em>西安交通大学学生微宣讲团</em>
               <span class="mj">微电子 2402 班</span>
-              <div class="nt">主讲：西迁精神 · 纪念中国工农红军长征胜利 90 周年</div>
+              <div class="nt">主讲：西迁精神 · 庆祝中国人民解放军建军 100 周年</div>
               <div class="nw">微信 linzhiyuan_2024</div>
             </div>
           </div>
@@ -474,8 +474,10 @@ h1 mark{background:linear-gradient(180deg,transparent 58%,var(--mark) 58%);color
     </div>
   </section>
 
+  <section class="sec" id="townShowcase"></section>
+
   <section class="sec" id="topics">
-    <div class="sec-hd"><h2>开放预约的专题</h2><a href="#" onclick="return false">共 13 个主题 →</a></div>
+    <div class="sec-hd"><h2>开放预约的专题</h2><button type="button" id="btnMatcher" style="background:#9E2B25;color:#fff;border:2px solid #1E1B18;padding:4px 12px;font-size:12px;font-weight:700;cursor:pointer">不知道选哪讲？智能选课推荐 ›</button></div>
     <div class="rlist" id="topicRows"></div>
   </section>
 
@@ -518,18 +520,19 @@ h1 mark{background:linear-gradient(180deg,transparent 58%,var(--mark) 58%);color
   </div>
 </div>
 
-<script src="assets/config.js?v=20261105k"></script>
-<script src="assets/api.js?v=20261105k"></script>
-<script src="assets/site.js?v=20261105k"></script>
+<script src="assets/config.js?v=20261224a"></script>
+<script src="assets/api.js?v=20261224a"></script>
+<script src="assets/site.js?v=20261224a"></script>
+<script src="assets/booking-extras.js?v=20261224a"></script>
 <script>
 /* ============ 数据 ============ */
 const KEY = 'xyyj_bookings_v1';
-const TOPICS = (window.SITE && window.SITE.topics) || ['习近平新时代中国特色社会主义思想','西迁精神','纪念中国工农红军长征胜利 90 周年','铸牢中华民族共同体意识','主题还没定，请宣讲团推荐'];
+const TOPICS = (window.SITE && window.SITE.topics) || ['习近平新时代中国特色社会主义思想','西迁精神','庆祝中国人民解放军建军 100 周年','铸牢中华民族共同体意识','主题还没定，请宣讲团推荐'];
 /* 预约表主题：与团里现行《宣讲预约》登记表一致 */
-const FORM_TOPICS = [
+const FORM_TOPICS = (window.SITE && Array.isArray(window.SITE.formTopics) && window.SITE.formTopics.length) ? window.SITE.formTopics : [
   '主题一：习近平新时代中国特色社会主义思想的生动实践',
   '主题二：西迁精神永放光芒',
-  '主题三：纪念中国工农红军长征胜利90周年',
+  '主题三：庆祝中国人民解放军建军100周年',
   '主题四：西安交通大学建校130周年暨西迁70周年',
   '主题五：弘扬伟大抗战精神',
   '主题六：铸就精神丰碑，奔赴复兴伟业',
@@ -776,6 +779,7 @@ body.addEventListener('submit', e => {
   title.textContent = '预约已提交';
   sub.textContent = '凭单号可查询进度。';
   body.innerHTML = doneHTML(rec);
+  if (window.XYYJExtras) XYYJExtras.renderSuccessTools(body.querySelector('.done'), rec);
 });
 
 function fmtDate(iso){
@@ -864,7 +868,7 @@ function openBranch(i){
   if(!b) return;
   pauseSpeakers();
   title.textContent = '分团介绍';
-  sub.textContent = '数据来自 2025 年 10 月至 2026 年 9 月各期《学生宣讲工作月报》的宣讲统计。';
+  sub.textContent = '数据来自 2025 年 9 月至 2026 年 8 月各期《学生宣讲工作月报》的宣讲统计。';
   body.innerHTML = `
     <div class="br-detail">
       <div class="br-detail-hd">
@@ -1127,6 +1131,13 @@ window.openSpeaker = openSpeaker;
     if(!panel.contains(e.target) && e.target!==btn) panel.classList.remove('on');
   });
 })();
+</script>
+<script>
+  if (window.XYYJExtras) {
+    XYYJExtras.renderTownBanner(document.getElementById('townShowcase'));
+    var bm = document.getElementById('btnMatcher');
+    if (bm) bm.onclick = function(){ XYYJExtras.openMatcher(function(tp){ openBooking(tp); }); };
+  }
 </script>
 </body>
 </html>

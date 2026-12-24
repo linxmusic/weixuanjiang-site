@@ -11,6 +11,8 @@
       z-index: 9500; display: flex; gap: 8px; align-items: center;
       font-family: "Microsoft YaHei", system-ui, sans-serif;
     }
+    .host-dock-items { display: flex; gap: 8px; align-items: center; }
+    .host-dock .dock-toggle { display: none; }
     .host-dock a, .host-dock button {
       background: #F7F4EC; color: #1E1B18; border: 2px solid #1E1B18;
       box-shadow: 3px 3px 0 #1E1B18; padding: 6px 12px; font-size: 12px;
@@ -19,7 +21,10 @@
     .host-dock button.red { background: #9E2B25; color: #fff; }
     .host-dock a:active, .host-dock button:active { transform: translate(1px, 1px); box-shadow: 2px 2px 0 #1E1B18; }
     @media (max-width: 760px) {
-      .host-dock { top: 10px; bottom: auto; left: auto; right: 10px; transform: none; flex-direction: column; align-items: flex-end; }
+      .host-dock { top: auto; bottom: 14px; left: auto; right: 12px; transform: none; flex-direction: column; align-items: flex-end; gap: 8px; }
+      .host-dock .dock-toggle { display: block; }
+      .host-dock-items { display: none; flex-direction: column; align-items: flex-end; }
+      .host-dock.open .host-dock-items { display: flex; }
     }
   </style>
   <script type="module" crossorigin src="./assets/index-BvtRkcdC.js"></script>
@@ -29,17 +34,34 @@
   <div id="root"></div>
 
   <div class="host-dock" aria-label="主站与扩展功能">
-    <a href="../index.html">← 返回预约主站</a>
-    <button type="button" onclick="window.SparkExtraModes && window.SparkExtraModes.openDispatchGame()">派单大作战</button>
-    <button type="button" onclick="window.SparkExtraModes && window.SparkExtraModes.openCardGame()">磨稿卡牌</button>
-    <button type="button" class="red" onclick="window.SparkExtraModes && window.SparkExtraModes.openTicketMaker()">纪念票根</button>
+    <div class="host-dock-items" id="hostDockItems">
+      <a href="../index.html">← 返回预约主站</a>
+      <button type="button" onclick="window.SparkExtraModes && window.SparkExtraModes.openDispatchGame()">派单大作战</button>
+      <button type="button" onclick="window.SparkExtraModes && window.SparkExtraModes.openCardGame()">磨稿卡牌</button>
+      <button type="button" onclick="window.SparkOuterMaps && window.SparkOuterMaps.open('nangou')">延安南沟基地</button>
+      <button type="button" onclick="window.SparkOuterMaps && window.SparkOuterMaps.open('army100')">建军百年研学</button>
+      <button type="button" class="red" onclick="window.SparkExtraModes && window.SparkExtraModes.openTicketMaker()">纪念票根</button>
+    </div>
+    <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="false" aria-controls="hostDockItems">工具箱 ☰</button>
   </div>
+  <script>
+    (function(){
+      var dock = document.querySelector('.host-dock');
+      var toggle = document.getElementById('dockToggle');
+      if (!dock || !toggle) return;
+      toggle.addEventListener('click', function(){
+        var open = dock.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    })();
+  </script>
 
   <script src="../assets/config.js"></script>
   <script src="../assets/api.js"></script>
   <script src="../assets/site.js"></script>
   <script src="./games-v2.js"></script>
   <script src="./extra-modes.js"></script>
+  <script src="./outer-maps.js"></script>
   <script src="./interiors.js"></script>
   <script src="./town-bridge.js"></script>
 </body>

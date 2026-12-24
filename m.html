@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <title>学生微宣讲团 · 预约宣讲</title>
@@ -10,8 +10,8 @@
 <style>
 @font-face{font-family:'LXGW';src:url('assets/fonts/lxgw-subset.woff2') format('woff2');font-display:swap}
 :root{
-  --bg:#F8FAF7; --ink:#2A0F14; --muted:#6E6A66; --line:rgba(42,15,20,.10);
-  --mark:#FFE45C; --accent:#D6303F; --card:#fff;
+  --bg:#F7F4EC; --ink:#1E1B18; --muted:#635C54; --line:rgba(30,27,24,.12);
+  --mark:#E6A835; --accent:#9E2B25; --card:#FFFEFA;
   --sans:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
   --safe-b:env(safe-area-inset-bottom,0px);
 }
@@ -232,7 +232,8 @@ h1 mark{background:linear-gradient(180deg,transparent 56%,var(--mark) 56%);color
     <a class="shot" href="https://weixin.sogou.com/weixin?type=2&amp;query=%E5%AD%A6%E7%94%9F%E5%BE%AE%E5%AE%A3%E8%AE%B2%E5%9B%A2%20%E7%94%9F%E6%B4%BB%E4%B8%AD%E7%9A%84%E6%A0%B8%E8%BE%90%E5%B0%84" target="_blank" rel="noopener"><img src="assets/img/fuxiao.jpg" alt=""><b>走进交大附小</b><span>生活中的核辐射 · 2026</span></a>
   </div>
 
-  <div class="sec-hd"><h2>开放预约的专题</h2><span>点一下直接填</span></div>
+  <div id="mTownShowcase"></div>
+  <div class="sec-hd"><h2>开放预约的专题</h2><button type="button" id="mBtnMatcher" style="background:#9E2B25;color:#fff;border:1.5px solid #1E1B18;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer">智能选课推荐 ›</button></div>
   <div id="topics"></div>
 
   <div class="sec-hd"><h2>分团动态</h2><span>12 支</span></div>
@@ -279,10 +280,10 @@ h1 mark{background:linear-gradient(180deg,transparent 56%,var(--mark) 56%);color
 <script>
 const KEY = 'xyyj_bookings_v1';
 const TOPICS = (window.SITE && window.SITE.topics) || ['主题还没定，请宣讲团推荐'];
-const FORM_TOPICS = [
+const FORM_TOPICS = (window.SITE && Array.isArray(window.SITE.formTopics) && window.SITE.formTopics.length) ? window.SITE.formTopics : [
   '主题一：习近平新时代中国特色社会主义思想的生动实践',
   '主题二：西迁精神永放光芒',
-  '主题三：纪念中国工农红军长征胜利90周年',
+  '主题三：庆祝中国人民解放军建军100周年',
   '主题四：西安交通大学建校130周年暨西迁70周年',
   '主题五：弘扬伟大抗战精神',
   '主题六：铸就精神丰碑，奔赴复兴伟业',
@@ -355,7 +356,7 @@ $('#topics').addEventListener('click', e => {
 /* ── 分团 ── */
 const BR = (window.SITE && window.SITE.branches) || [];
 $('#brList').innerHTML = BR.map((b, i) => `
-  <a class="br-item" href="branch.html?b=${i}">
+  <a class="br-item" href="branch.html?b=${i}&from=m">
     <span class="seal" style="--c:${b.color}">${esc(b.short).replace(' · ','<br>')}</span>
     <span class="br-txt">
       <b>${esc(b.name)}</b>
@@ -563,17 +564,23 @@ function onSubmit(e){
         ${rec.speaker ? `宣讲人：${esc(rec.speaker)}<br>` : ''}主题：${esc(rec.topic)}<br>工作人员会通过微信 ${esc(rec.phone)} 与您联系。</p>
       <div class="btns"><button type="button" data-go="mine">查看我的预约</button><button type="button" class="dark" data-go="book">再约一场</button></div>
     </div>`;
+  if (window.XYYJExtras) XYYJExtras.renderSuccessTools($('#formBox .done'), rec);
 }
 
 /* ── 我的预约 ── */
 function renderMine(){
   const list = load();
+  const bs = (window.XYYJExtras && XYYJExtras.getBadgeStats()) || { stageWon: 0, outerWon: 0 };
+  const headCard = `<div style="border:2px solid #1E1B18;background:#F7F4EC;padding:12px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <div style="font-size:13px"><b>星火镇徽章：</b>舞台 ${bs.stageWon}/6 · 外景 ${bs.outerWon}/2</div>
+    <div style="display:flex;gap:8px"><a href="world/index.html" style="font-size:12px;color:#9E2B25;font-weight:700;text-decoration:none">进小镇 ›</a><a href="admin.html" style="font-size:12px;color:#3F628F;font-weight:700;text-decoration:none">管理后台 ›</a></div>
+  </div>`;
   $('#mineCount').textContent = list.length ? `共 ${list.length} 条` : '';
   if(!list.length){
-    $('#mineBox').innerHTML = `<div class="empty">还没有预约记录</div>`;
+    $('#mineBox').innerHTML = headCard + `<div class="empty">还没有预约记录</div>`;
     return;
   }
-  $('#mineBox').innerHTML = list.map(r => {
+  $('#mineBox').innerHTML = headCard + list.map(r => {
     const [c,bg] = STCOLOR[r.status] || ['#555','#eee'];
     return `<div class="mitem">
       <div class="top"><span class="no">${r.no}</span><span class="st" style="color:${c};background:${bg}">${r.status}</span></div>
@@ -601,7 +608,15 @@ if(window.XYAPI && XYAPI.on){
   }).catch(err => console.warn('我的预约同步失败', err));
 }
 </script>
-<script src="assets/motion.js?v=20261105k"></script>
-<script src="assets/space.js?v=20261105k"></script>
+<script src="assets/booking-extras.js?v=20261224a"></script>
+<script src="assets/motion.js?v=20261224a"></script>
+<script src="assets/space.js?v=20261224a"></script>
+<script>
+  if (window.XYYJExtras) {
+    XYYJExtras.renderTownBanner(document.getElementById('mTownShowcase'));
+    var mb = document.getElementById('mBtnMatcher');
+    if (mb) mb.onclick = function(){ XYYJExtras.openMatcher(function(tp){ presetTopic = tp; go('book'); }); };
+  }
+</script>
 </body>
 </html>
