@@ -34,8 +34,8 @@
       .host-dock.open .host-dock-items { display: flex; }
     }
   </style>
-  <script type="module" crossorigin src="./assets/index-9QleFqZ8.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-C1dvKAQy.css">
+  <script type="module" crossorigin src="./assets/index-DWlceBSP.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Cfnbzox1.css">
 </head>
 <body>
   <div id="root"></div>
@@ -46,7 +46,9 @@
       <button type="button" onclick="window.dispatchEvent(new CustomEvent('spark-goto-zone',{detail:{zone:'xingqing'}}))">星火主城</button>
       <button type="button" onclick="window.dispatchEvent(new CustomEvent('spark-goto-zone',{detail:{zone:'nangou'}}))">延安南沟山谷</button>
       <button type="button" onclick="window.dispatchEvent(new CustomEvent('spark-goto-zone',{detail:{zone:'army100'}}))">建军百年长廊</button>
-      <button type="button" onclick="window.SparkExtraModes && window.SparkExtraModes.openDispatchGame()">派单大作战</button>
+      <button type="button" onclick="window.SparkShowcase && window.SparkShowcase.open()">★ 金牌路演</button>
+      <button type="button" onclick="window.SparkExtraModes && window.SparkExtraModes.openPapersPlease()">请出示预约单</button>
+      <button type="button" onclick="window.SparkExtraModes && window.SparkExtraModes.openDispatchGame()">极速派单</button>
       <button type="button" onclick="window.SparkExtraModes && window.SparkExtraModes.openCardGame()">磨稿卡牌</button>
       <button type="button" class="red" onclick="window.SparkExtraModes && window.SparkExtraModes.openTicketMaker()">纪念票根</button>
     </div>
@@ -84,6 +86,7 @@
   <script src="../assets/api.js"></script>
   <script src="../assets/site.js"></script>
   <script src="./games-v2.js"></script>
+  <script src="./showcase-mode.js"></script>
   <script src="./extra-modes.js"></script>
   <script src="./town-bridge.js"></script>
 </body>

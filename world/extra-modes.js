@@ -64,21 +64,195 @@
     if (mask) mask.classList.remove('on');
   }
 
+  function playSfx(kind){
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ac = new AC(), o = ac.createOscillator(), g = ac.createGain();
+      o.connect(g); g.connect(ac.destination);
+      const t = ac.currentTime;
+      if (kind === 'stamp') { o.type = 'square'; o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(60, t + 0.08); g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.1); o.start(t); o.stop(t + 0.11); }
+      else if (kind === 'ok') { o.type = 'triangle'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(880, t + 0.1); g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14); o.start(t); o.stop(t + 0.15); }
+      else if (kind === 'bad') { o.type = 'sawtooth'; o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(90, t + 0.16); g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18); o.start(t); o.stop(t + 0.19); }
+      else if (kind === 'skill') { o.type = 'triangle'; o.frequency.setValueAtTime(440, t); o.frequency.exponentialRampToValueAtTime(1120, t + 0.18); g.gain.setValueAtTime(0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22); o.start(t); o.stop(t + 0.23); }
+      setTimeout(() => ac.close().catch(() => {}), 400);
+    } catch(e){}
+  }
+
+  function addCareerXp(xp){
+    try {
+      const c = JSON.parse(localStorage.getItem('xyyj_career_v1') || '{}');
+      c.xp = Number(c.xp || 0) + xp;
+      localStorage.setItem('xyyj_career_v1', JSON.stringify(c));
+      window.dispatchEvent(new CustomEvent('spark-career-updated', { detail: c }));
+    } catch(e){}
+  }
+
   /* =============================================================
-     1. 全校派单大作战（60 秒轻调度模拟）
+     0. 请出示预约单！（致敬 Papers, Please · 60s 高压审单）
+     ============================================================= */
+  function openPapersPlease(){
+    ensureModal();
+    cancelAnimationFrame(raf);
+    titleEl.textContent = '请出示预约单！· 宣讲调度高压审单';
+    bodyEl.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:start">
+        <div style="background:#EAE1CC;border:3px solid #1E1B18;box-shadow:5px 5px 0 #1E1B18;padding:14px;position:relative" id="ppCardWrap">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;border-bottom:2px dashed #7E6A4E;padding-bottom:6px;margin-bottom:10px">
+            <span id="ppHudLeft">时间 60s · 连击 0</span>
+            <span id="ppHudRight" style="color:#9E2B25">满意度 ❤️❤️❤️</span>
+          </div>
+          <div id="ppOrder" style="background:#FFFDF6;border:2px solid #1E1B18;padding:14px;font-size:13px;line-height:1.9;min-height:190px;position:relative"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+            <button type="button" id="ppApprove" style="padding:11px;background:#2E7D5B;color:#fff;border:3px solid #1E1B18;box-shadow:3px 3px 0 #1E1B18;font-weight:900;font-size:14px;cursor:pointer">批准派单 ✓</button>
+            <button type="button" id="ppReject" style="padding:11px;background:#9E2B25;color:#FFE08A;border:3px solid #1E1B18;box-shadow:3px 3px 0 #1E1B18;font-weight:900;font-size:14px;cursor:pointer">退回补正 ✕</button>
+          </div>
+          <div id="ppMsg" style="margin-top:8px;font-size:12px;font-weight:700;color:#9E2B25;min-height:18px"></div>
+        </div>
+        <div style="background:#F7F4EC;border:3px solid #1E1B18;box-shadow:5px 5px 0 #1E1B18;padding:14px">
+          <div style="font-weight:900;color:#9E2B25;font-size:15px;border-bottom:2px solid #1E1B18;padding-bottom:6px;margin-bottom:10px">今日调度规则手册</div>
+          <ul id="ppRules" style="margin:0;padding-left:18px;font-size:13px;line-height:1.85">
+            <li>必须提前 <b>≥ 3 天</b> 提交预约单</li>
+            <li><b>创新港</b> 专场必须勾选「配接驳校车」</li>
+            <li>单场人数须在 <b>15–300 人</b> 之间</li>
+          </ul>
+          <div id="ppAlert" style="margin-top:10px;padding:8px 10px;background:#FFF4D4;border:2px solid #9E2B25;font-size:12px;font-weight:700">提示：每过 20 秒会插播一条新规定，眼疾手快啪啪盖章！</div>
+        </div>
+      </div>
+    `;
+    mask.classList.add('on');
+
+    const DEPTS = ['能动学院研一支部', '电信学部本科生支部', '医学部仁心班', '钱学森书院团支部', '崇实书院先锋队', '南洋书院大二团支部'];
+    const TOPICS = ['西迁精神', '建军百年（1927–2027）', '科创报国', '南沟生态治沙'];
+    const CAMPUSES = ['兴庆校区', '雁塔校区', '创新港'];
+
+    let timeLeft = 60, hp = 3, score = 0, combo = 0, phase = 0, ended = false, cur = null;
+    const orderEl = bodyEl.querySelector('#ppOrder');
+    const msgEl = bodyEl.querySelector('#ppMsg');
+    const rulesEl = bodyEl.querySelector('#ppRules');
+    const alertEl = bodyEl.querySelector('#ppAlert');
+
+    function makeOrder(){
+      const dept = DEPTS[(Math.random()*DEPTS.length)|0];
+      const topic = TOPICS[(Math.random()*TOPICS.length)|0];
+      const campus = CAMPUSES[(Math.random()*CAMPUSES.length)|0];
+      let daysAhead = 3 + ((Math.random()*6)|0);
+      let headcount = 35 + ((Math.random()*120)|0);
+      let shuttle = campus === '创新港' ? '已勾选' : '不需要';
+      let rank = Math.random() < 0.65 ? '骨干宣讲人' : '见习宣讲员';
+      let venue = campus === '创新港' ? '涵英楼 5-102' : (campus === '雁塔校区' ? '护理楼报告厅' : '中二 1200');
+      let reason = '';
+
+      const makeBad = Math.random() < 0.56;
+      if (makeBad) {
+        const pool = ['days', 'count'];
+        if (campus === '创新港') pool.push('shuttle');
+        if (phase >= 1) pool.push('army_rank');
+        if (phase >= 2) pool.push('blackout');
+        const pick = pool[(Math.random()*pool.length)|0];
+        if (pick === 'days') { daysAhead = 1; reason = '提前天数不足 3 天！'; }
+        else if (pick === 'count') { headcount = Math.random() < 0.5 ? 8 : 380; reason = `人数 ${headcount} 超出 15–300 人！`; }
+        else if (pick === 'shuttle') { shuttle = '未勾选'; reason = '创新港专场漏勾接驳校车！'; }
+        else if (pick === 'army_rank') { curTopicForce(); reason = '建军百年专题须由骨干及以上主讲！'; }
+        else if (pick === 'blackout') { venue = '涵英楼 5-102（19:00）'; reason = '涵英楼今晚 19:00 临时停电！'; }
+      }
+      function curTopicForce(){ rank = '见习宣讲员'; }
+      const finalTopic = reason.includes('建军百年') ? '建军百年（1927–2027）' : topic;
+      // Ensure non-bad orders never violate active rules
+      if (!makeBad && phase >= 1 && finalTopic.includes('建军百年')) rank = '骨干宣讲人';
+      if (!makeBad && phase >= 2 && venue.includes('涵英楼')) venue = '敏行楼 1-204';
+      cur = { dept, topic: finalTopic, campus, daysAhead, headcount, shuttle, rank, venue, valid: !makeBad, reason };
+      orderEl.innerHTML = `
+        <div style="font-weight:900;font-size:15px;color:#1E1B18;margin-bottom:6px">📋 ${dept} · 宣讲预约单</div>
+        <div>申报专题：<b>${cur.topic}</b></div>
+        <div>指定主讲级别：<b>${cur.rank}</b></div>
+        <div>校区与场地：<b>${cur.campus} · ${cur.venue}</b></div>
+        <div>提前天数：<b>提前 ${cur.daysAhead} 天</b>　预计人数：<b>${cur.headcount} 人</b></div>
+        <div>接驳校车：<b>${cur.shuttle}</b></div>
+      `;
+    }
+
+    function updateHud(){
+      bodyEl.querySelector('#ppHudLeft').textContent = `时间 ${timeLeft}s · 得分 ${score} · 连击 ${combo}`;
+      bodyEl.querySelector('#ppHudRight').textContent = `满意度 ${'❤️'.repeat(Math.max(0,hp))}${'🤍'.repeat(Math.max(0,3-hp))}`;
+    }
+
+    function endRound(){
+      if (ended) return; ended = true; clearInterval(timer);
+      const best = Math.max(loadExtra().papersBest || 0, score);
+      saveExtra({ papersBest: best });
+      if (score >= 40) addCareerXp(35);
+      orderEl.innerHTML = `<div style="text-align:center;padding:22px 0"><div style="font-size:20px;font-weight:900;color:#9E2B25">本班次审单结束！</div><div style="margin:8px 0">得分 <b>${score}</b>（最高 ${best}）</div><button type="button" class="ex-btn pri" id="ppRetry">再来一轮</button></div>`;
+      bodyEl.querySelector('#ppRetry').onclick = openPapersPlease;
+    }
+
+    function decide(approve){
+      if (ended || !cur) return;
+      playSfx('stamp');
+      const ok = (approve === cur.valid);
+      if (ok) {
+        combo++;
+        const pts = 10 + Math.min(20, combo * 2);
+        score += pts;
+        playSfx('ok');
+        msgEl.style.color = '#2E7D5B';
+        msgEl.textContent = `✓ 判断精准！+${pts} 分（${cur.valid ? '合规已派单' : '拦截漏洞：' + cur.reason}）`;
+      } else {
+        combo = 0; hp--;
+        playSfx('bad');
+        msgEl.style.color = '#9E2B25';
+        msgEl.textContent = `✕ 盖错印章！满意度 -1（${cur.valid ? '这张其实合规！' : '漏看：' + cur.reason}）`;
+        if (hp <= 0) { updateHud(); endRound(); return; }
+      }
+      updateHud();
+      makeOrder();
+    }
+
+    bodyEl.querySelector('#ppApprove').onclick = () => decide(true);
+    bodyEl.querySelector('#ppReject').onclick = () => decide(false);
+    makeOrder(); updateHud();
+
+    const timer = setInterval(() => {
+      if (!mask.classList.contains('on')) { clearInterval(timer); return; }
+      timeLeft--;
+      if (timeLeft === 40 && phase < 1) {
+        phase = 1; playSfx('skill');
+        rulesEl.innerHTML += '<li style="color:#9E2B25;font-weight:700">【新规】「建军百年」专题须由骨干及以上主讲！</li>';
+        alertEl.textContent = '📢 突发通告：即日起「建军百年」专题必须指派骨干及以上宣讲人！';
+      }
+      if (timeLeft === 20 && phase < 2) {
+        phase = 2; playSfx('skill');
+        rulesEl.innerHTML += '<li style="color:#9E2B25;font-weight:700">【新规】今晚 19:00 涵英楼临时停电，一律退回！</li>';
+        alertEl.textContent = '⚡ 突发通告：涵英楼今晚 19:00 停电检修，凡排在该时段的一律退回！';
+      }
+      updateHud();
+      if (timeLeft <= 0) endRound();
+    }, 1000);
+  }
+
+  /* =============================================================
+     1. 三校区极速专线（升级版：高峰爆单 + 2 个主动冷却技能）
      ============================================================= */
   function openDispatchGame(){
     ensureModal();
     cancelAnimationFrame(raf);
-    titleEl.textContent = '全校派单大作战 · 60 秒跨校区调度';
+    titleEl.textContent = '三校区极速专线 · 高峰爆单调度挑战';
     bodyEl.innerHTML = `
-      <p style="margin:0 0 10px;font-size:13px">先点底部宣讲员卡片，再点三校区上方冒出的预约需求气泡完成派单；主题对口得双倍分，跨校区需要赶路时间。</p>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+        <span style="font-size:12px">先点底部宣讲员，再点气泡派单；30 秒后迎来高峰爆单！</span>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="ex-btn" id="dpShuttle" style="background:#FFF4D4">🚌 加开直通车 (冷却0s)</button>
+          <button type="button" class="ex-btn" id="dpSupport" style="background:#E8F5EC">🚩 分团支援消单 (冷却0s)</button>
+        </div>
+      </div>
       <div class="ex-canvas-wrap"><canvas id="exDispCanvas" width="900" height="520"></canvas></div>
     `;
     mask.classList.add('on');
 
     const cv = bodyEl.querySelector('#exDispCanvas');
     const ctx = cv.getContext('2d');
+    const shuttleBtn = bodyEl.querySelector('#dpShuttle');
+    const supportBtn = bodyEl.querySelector('#dpSupport');
     const CAMPUSES = [
       { id: 0, name: '兴庆校区', x: 180, y: 195, color: PAL.red },
       { id: 1, name: '雁塔校区', x: 450, y: 195, color: PAL.blue },
@@ -93,17 +267,32 @@
     ];
 
     let timeLeft = 60, score = 0, done = 0, missed = 0, selSpk = 0, spawnT = 0.6, ended = false;
+    let shuttleBuff = 0, shuttleCd = 0, supportCd = 0;
     const orders = [], flights = [], pops = [];
 
+    shuttleBtn.onclick = () => {
+      if (ended || shuttleCd > 0) return;
+      shuttleBuff = 8; shuttleCd = 18; playSfx('skill');
+      pops.push({ x: 450, y: 150, txt: '🚌 直通车开启！8秒赶路减半', c: PAL.blue, t: 1.4 });
+    };
+    supportBtn.onclick = () => {
+      if (ended || supportCd > 0 || orders.length === 0) return;
+      orders.sort((a, b) => a.ttl - b.ttl);
+      const rm = orders.shift();
+      done++; score += 15; supportCd = 20; playSfx('skill');
+      pops.push({ x: rm.x, y: rm.y, txt: '🚩 分团支援已接单 +15!', c: PAL.green, t: 1.2 });
+    };
+
     function spawnOrder(){
-      if (orders.length >= 4) return;
+      if (orders.length >= 6) return;
       const camp = (Math.random() * 3)|0;
       const tp = TOPICS[(Math.random() * TOPICS.length)|0];
+      const maxT = timeLeft < 30 ? 9.5 : 11.5;
       orders.push({
         campus: camp, topic: tp,
-        x: CAMPUSES[camp].x + (Math.random() * 60 - 30),
-        y: 88 + (orders.filter(o => o.campus === camp).length * 46),
-        ttl: 11, max: 11
+        x: CAMPUSES[camp].x + (Math.random() * 54 - 27),
+        y: 86 + (orders.filter(o => o.campus === camp).length * 44),
+        ttl: maxT, max: maxT
       });
     }
     spawnOrder();
@@ -111,20 +300,15 @@
     function endGame(){
       ended = true;
       const ok = done >= 8 && missed < 3;
-      if (ok) saveExtra({ dispatchBest: Math.max(loadExtra().dispatchBest || 0, score) });
-      ctx.fillStyle = 'rgba(30,27,24,0.8)';
-      ctx.fillRect(0, 0, 900, 520);
-      ctx.fillStyle = PAL.paper;
-      ctx.fillRect(230, 150, 440, 220);
-      ctx.strokeStyle = PAL.ink; ctx.lineWidth = 4;
-      ctx.strokeRect(230, 150, 440, 220);
-      ctx.fillStyle = ok ? PAL.green : PAL.red;
-      ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(ok ? '调度圆满完成！' : '调度还差一点', 450, 210);
+      if (ok) { saveExtra({ dispatchBest: Math.max(loadExtra().dispatchBest || 0, score) }); addCareerXp(30); }
+      ctx.fillStyle = 'rgba(30,27,24,0.82)'; ctx.fillRect(0, 0, 900, 520);
+      ctx.fillStyle = PAL.paper; ctx.fillRect(230, 150, 440, 220);
+      ctx.strokeStyle = PAL.ink; ctx.lineWidth = 4; ctx.strokeRect(230, 150, 440, 220);
+      ctx.fillStyle = ok ? PAL.green : PAL.red; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(ok ? '高峰专线调度圆满！' : '校区爆单了', 450, 210);
       ctx.fillStyle = PAL.ink; ctx.font = '16px sans-serif';
-      ctx.fillText(`成功派单 ${done} 场 · 超时 ${missed} 场 · 综合得分 ${score}`, 450, 258);
-      ctx.font = '14px sans-serif';
-      ctx.fillText('点击画布任意位置再来一局', 450, 315);
+      ctx.fillText(`成功派单 ${done} 场 · 超时 ${missed}/3 · 综合得分 ${score}`, 450, 258);
+      ctx.font = '14px sans-serif'; ctx.fillText('点击画布任意位置再来一局', 450, 315);
     }
 
     let last = performance.now();
@@ -134,16 +318,21 @@
       last = ts;
       if (!ended) {
         timeLeft -= dt;
+        if (shuttleBuff > 0) shuttleBuff = Math.max(0, shuttleBuff - dt);
+        if (shuttleCd > 0) shuttleCd = Math.max(0, shuttleCd - dt);
+        if (supportCd > 0) supportCd = Math.max(0, supportCd - dt);
+        shuttleBtn.textContent = shuttleBuff > 0 ? `🚌 直通车加速中 ${Math.ceil(shuttleBuff)}s` : shuttleCd > 0 ? `🚌 加开直通车 (${Math.ceil(shuttleCd)}s)` : '🚌 加开直通车 (就绪)';
+        supportBtn.textContent = supportCd > 0 ? `🚩 分团支援 (${Math.ceil(supportCd)}s)` : '🚩 分团支援消单 (就绪)';
+
         spawnT -= dt;
-        if (spawnT <= 0) { spawnOrder(); spawnT = 2.4; }
+        if (spawnT <= 0) { spawnOrder(); spawnT = timeLeft < 30 ? 1.55 : 2.35; }
         SPEAKERS.forEach(s => { if (s.busy > 0) s.busy = Math.max(0, s.busy - dt); });
         for (let i = orders.length - 1; i >= 0; i--) {
           orders[i].ttl -= dt;
-          if (orders[i].ttl <= 0) { orders.splice(i, 1); missed++; pops.push({ x: 450, y: 120, txt: '有订单超时违约!', c: PAL.red, t: 1 }); }
+          if (orders[i].ttl <= 0) { orders.splice(i, 1); missed++; playSfx('bad'); pops.push({ x: 450, y: 120, txt: '有订单超时爆单!', c: PAL.red, t: 1 }); }
         }
         for (let i = flights.length - 1; i >= 0; i--) {
-          const f = flights[i];
-          f.t += dt / f.dur;
+          const f = flights[i]; f.t += dt / f.dur;
           if (f.t >= 1) flights.splice(i, 1);
         }
         for (let i = pops.length - 1; i >= 0; i--) {
@@ -153,16 +342,14 @@
         if (timeLeft <= 0 || missed >= 3) { endGame(); return; }
       }
 
-      // 绘制
-      ctx.fillStyle = '#EFE9DA'; ctx.fillRect(0, 0, 900, 520);
+      ctx.fillStyle = timeLeft < 30 ? '#F2E0CE' : '#EFE9DA'; ctx.fillRect(0, 0, 900, 520);
       ctx.fillStyle = PAL.ink; ctx.fillRect(0, 0, 900, 38);
       ctx.fillStyle = PAL.paper; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText(`剩余 ${Math.ceil(timeLeft)}s   已派 ${done} 场   违约 ${missed}/3`, 20, 24);
+      ctx.fillText(`剩余 ${Math.ceil(timeLeft)}s ${timeLeft < 30 ? '· 🔥高峰爆单期' : ''}   已派 ${done} 场   违约 ${missed}/3`, 20, 24);
       ctx.textAlign = 'right';
       ctx.fillText(`调度得分：${score}`, 880, 24);
 
-      // 校区连线与站点
-      ctx.strokeStyle = '#C7BDAA'; ctx.lineWidth = 6;
+      ctx.strokeStyle = shuttleBuff > 0 ? '#3F628F' : '#C7BDAA'; ctx.lineWidth = shuttleBuff > 0 ? 10 : 6;
       ctx.beginPath(); ctx.moveTo(180, 225); ctx.lineTo(720, 225); ctx.stroke();
       ctx.lineWidth = 1;
       CAMPUSES.forEach(c => {
@@ -229,10 +416,11 @@
         if (Math.abs(x - o.x) < 76 && Math.abs(y - o.y) < 22) {
           const spk = SPEAKERS[selSpk];
           if (spk.busy > 0) { pops.push({ x: o.x, y: o.y, txt: '该宣讲员忙碌中!', c: PAL.red, t: 0.9 }); return; }
-          const travel = spk.campus === o.campus ? 1.5 : 3.0;
+          const travel = (spk.campus === o.campus ? 1.5 : 3.0) * (shuttleBuff > 0 ? 0.5 : 1);
           const match = spk.spec === o.topic;
           const pts = match ? 20 : 10;
           score += pts; done++;
+          playSfx('ok');
           flights.push({ sx: CAMPUSES[spk.campus].x, sy: 225, tx: CAMPUSES[o.campus].x, ty: 225, t: 0, dur: 0.7 });
           spk.campus = o.campus;
           spk.busy = travel;
@@ -457,6 +645,7 @@
   }
 
   window.SparkExtraModes = {
+    openPapersPlease,
     openDispatchGame,
     openCardGame,
     openTicketMaker
