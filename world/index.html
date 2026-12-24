@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
@@ -34,19 +34,20 @@
       .host-dock.open .host-dock-items { display: flex; }
     }
   </style>
-  <script type="module" crossorigin src="./assets/index-B9zBH295.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Bzugg7Sa.css">
+  <script type="module" crossorigin src="./assets/index-9QleFqZ8.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C1dvKAQy.css">
 </head>
 <body>
   <div id="root"></div>
 
   <div class="host-dock" aria-label="主站与扩展功能">
     <div class="host-dock-items" id="hostDockItems">
-      <a href="../index.html">← 返回预约主站</a>
+      <a href="../index.html" id="backMainLink">← 返回预约主站</a>
+      <button type="button" onclick="window.dispatchEvent(new CustomEvent('spark-goto-zone',{detail:{zone:'xingqing'}}))">星火主城</button>
+      <button type="button" onclick="window.dispatchEvent(new CustomEvent('spark-goto-zone',{detail:{zone:'nangou'}}))">延安南沟山谷</button>
+      <button type="button" onclick="window.dispatchEvent(new CustomEvent('spark-goto-zone',{detail:{zone:'army100'}}))">建军百年长廊</button>
       <button type="button" onclick="window.SparkExtraModes && window.SparkExtraModes.openDispatchGame()">派单大作战</button>
       <button type="button" onclick="window.SparkExtraModes && window.SparkExtraModes.openCardGame()">磨稿卡牌</button>
-      <button type="button" onclick="window.SparkOuterMaps && window.SparkOuterMaps.open('nangou')">延安南沟基地</button>
-      <button type="button" onclick="window.SparkOuterMaps && window.SparkOuterMaps.open('army100')">建军百年研学</button>
       <button type="button" class="red" onclick="window.SparkExtraModes && window.SparkExtraModes.openTicketMaker()">纪念票根</button>
     </div>
     <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="false" aria-controls="hostDockItems">工具箱 ☰</button>
@@ -55,11 +56,27 @@
     (function(){
       var dock = document.querySelector('.host-dock');
       var toggle = document.getElementById('dockToggle');
+      var backLink = document.getElementById('backMainLink');
+      if (backLink) {
+        var params = new URLSearchParams(location.search);
+        if (params.get('from') === 'm' || window.innerWidth <= 760) {
+          backLink.href = '../m.html';
+        }
+      }
       if (!dock || !toggle) return;
       toggle.addEventListener('click', function(){
         var open = dock.classList.toggle('open');
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
+      var items = document.getElementById('hostDockItems');
+      if (items) {
+        items.addEventListener('click', function(e){
+          if (e.target && (e.target.tagName === 'BUTTON' || e.target.tagName === 'A')) {
+            dock.classList.remove('open');
+            toggle.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
     })();
   </script>
 
@@ -68,8 +85,6 @@
   <script src="../assets/site.js"></script>
   <script src="./games-v2.js"></script>
   <script src="./extra-modes.js"></script>
-  <script src="./outer-maps.js"></script>
-  <script src="./interiors.js"></script>
   <script src="./town-bridge.js"></script>
 </body>
 </html>

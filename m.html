@@ -208,7 +208,7 @@ h1 mark{background:linear-gradient(180deg,transparent 56%,var(--mark) 56%);color
   <section class="hero">
     <h1><span class="ln"><span><mark>宣讲</mark>预约</span></span></h1>
     <p class="lede">西安交通大学学生微宣讲团面向支部、班级、部门及校内外单位提供宣讲服务。请填写活动时间、地点与主题，提交后由工作人员通过微信与您联系。</p>
-    <div class="cta"><button class="btn-main" data-go="book">填写预约信息</button><a class="btn-ghost" href="world/index.html" style="text-decoration:none;display:inline-flex;align-items:center">进星火镇 ›</a><button class="btn-ghost" data-go="cols">看栏目</button></div>
+    <div class="cta"><button class="btn-main" data-go="book">填写预约信息</button><a class="btn-ghost" href="world/index.html?from=m" style="text-decoration:none;display:inline-flex;align-items:center">进星火镇 ›</a><button class="btn-ghost" data-go="cols">看栏目</button></div>
   </section>
 
   <figure class="cover">
@@ -573,7 +573,7 @@ function renderMine(){
   const bs = (window.XYYJExtras && XYYJExtras.getBadgeStats()) || { stageWon: 0, outerWon: 0 };
   const headCard = `<div style="border:2px solid #1E1B18;background:#F7F4EC;padding:12px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
     <div style="font-size:13px"><b>星火镇徽章：</b>舞台 ${bs.stageWon}/6 · 外景 ${bs.outerWon}/2</div>
-    <div style="display:flex;gap:8px"><a href="world/index.html" style="font-size:12px;color:#9E2B25;font-weight:700;text-decoration:none">进小镇 ›</a><a href="admin.html" style="font-size:12px;color:#3F628F;font-weight:700;text-decoration:none">管理后台 ›</a></div>
+    <div style="display:flex;gap:8px"><a href="world/index.html?from=m" style="font-size:12px;color:#9E2B25;font-weight:700;text-decoration:none">进小镇 ›</a><a href="admin.html" style="font-size:12px;color:#3F628F;font-weight:700;text-decoration:none">管理后台 ›</a></div>
   </div>`;
   $('#mineCount').textContent = list.length ? `共 ${list.length} 条` : '';
   if(!list.length){

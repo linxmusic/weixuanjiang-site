@@ -372,12 +372,19 @@
       const wonCnt = Object.keys(badges).filter(k => badges[k] && badges[k].won).length;
       const extra = loadExtra();
       let outerTxt = '';
+      let careerTitle = '见习宣讲员';
       try {
-        const ms = JSON.parse(localStorage.getItem('xyyj_maps') || '{}');
-        const tags = [];
-        if (ms.nangou && ms.nangou.medal) tags.push('南沟实践');
-        if (ms.army100 && ms.army100.medal) tags.push('建军百年');
-        outerTxt = tags.length ? ` · 勋章：${tags.join('/')}` : '';
+        const cr = JSON.parse(localStorage.getItem('xyyj_career_v1') || '{}');
+        const xp = Number(cr.xp || 0);
+        if (xp >= 480) careerTitle = '星火领航员';
+        else if (xp >= 280) careerTitle = '金牌主讲人';
+        else if (xp >= 120) careerTitle = '骨干宣讲人';
+        const rCnt = Object.values(cr.armyRelics || {}).filter(Boolean).length;
+        const nCnt = Object.values(cr.nangouSteps || {}).filter(Boolean).length;
+        const bCnt = Array.isArray(cr.branchStamps) ? cr.branchStamps.length : 0;
+        if (rCnt || nCnt || bCnt) {
+          outerTxt = ` · 南沟${nCnt}/4 · 信物${rCnt}/5 · 印章${bCnt}/12`;
+        }
       } catch(e){}
       const today = new Date().toISOString().slice(0, 10);
 
@@ -403,7 +410,7 @@
       ctx.fillStyle = '#fff'; ctx.font = 'bold 20px sans-serif';
       ctx.fillText(nick, 176, 382);
       ctx.font = '14px sans-serif';
-      ctx.fillText(`已点亮徽章 ${wonCnt} / 6`, 176, 418);
+      ctx.fillText(`${careerTitle} · 徽章 ${wonCnt}/6`, 176, 418);
 
       // 右侧票面正文
       ctx.textAlign = 'left';

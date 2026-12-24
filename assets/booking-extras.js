@@ -7,38 +7,43 @@
     return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
   function getBadgeStats(){
-    let stageWon = 0, outerWon = 0;
+    let stageWon = 0, nangou = 0, relics = 0, stamps = 0, title = '见习宣讲员';
     try {
       const g = JSON.parse(localStorage.getItem(BADGE_KEY) || '{}');
       if (Array.isArray(g)) stageWon = g.length;
       else if (g && typeof g === 'object') stageWon = Object.keys(g).filter(k => g[k] && g[k].won).length;
     } catch(e){}
     try {
-      const m = JSON.parse(localStorage.getItem(MAPS_KEY) || '{}');
-      if (m.nangou && m.nangou.medal) outerWon++;
-      if (m.army100 && m.army100.medal) outerWon++;
+      const c = JSON.parse(localStorage.getItem('xyyj_career_v1') || '{}');
+      const xp = Number(c.xp || 0);
+      if (xp >= 480) title = '星火领航员';
+      else if (xp >= 280) title = '金牌主讲人';
+      else if (xp >= 120) title = '骨干宣讲人';
+      nangou = Object.values(c.nangouSteps || {}).filter(Boolean).length;
+      relics = Object.values(c.armyRelics || {}).filter(Boolean).length;
+      stamps = Array.isArray(c.branchStamps) ? c.branchStamps.length : 0;
     } catch(e){}
-    return { stageWon, outerWon };
+    return { stageWon, nangou, relics, stamps, title };
   }
 
   /* 1. 星火镇 2.5D 像素漫游大展示卡 */
   function renderTownBanner(el){
     if (!el) return;
-    const { stageWon, outerWon } = getBadgeStats();
+    const { stageWon, nangou, relics, stamps, title } = getBadgeStats();
     el.innerHTML = `
       <div style="border:2px solid #1E1B18;background:#F7F4EC;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));box-shadow:6px 6px 0 #1E1B18;overflow:hidden;margin:28px 0">
         <a href="world/index.html" style="display:block;position:relative;min-height:220px;background:#2D1B10;overflow:hidden">
           <img src="assets/img/world-preview.jpg" alt="星火镇 2.5D 等距像素漫游实景" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">
-          <span style="position:absolute;left:12px;top:12px;background:#9E2B25;color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border:2px solid #1E1B18">2.5D 像素漫游 · 3 张独立大地图</span>
+          <span style="position:absolute;left:12px;top:12px;background:#9E2B25;color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border:2px solid #1E1B18">统一大世界 · 3 大地图 + 4 室内场馆</span>
         </a>
         <div style="padding:22px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;color:#1E1B18">
           <div>
-            <div style="font-size:12px;color:#9E2B25;font-weight:700;letter-spacing:.06em;margin-bottom:6px">SPARK TOWN · 互动体验版块</div>
+            <div style="font-size:12px;color:#9E2B25;font-weight:700;letter-spacing:.06em;margin-bottom:6px">SPARK TOWN · 宣讲人成长大世界</div>
             <h3 style="margin:0 0 8px;font-size:24px;line-height:1.25;font-family:inherit">星火镇 · 宣讲漫游世界</h3>
-            <p style="margin:0;font-size:14px;line-height:1.7;color:#4C463E">除主城兴庆梧桐校园（含四栋独立室内房间与六大宣讲台小游戏）外，还新增独立外景「延安南沟实践基地」与「建军百年强军研学路」。</p>
+            <p style="margin:0;font-size:14px;line-height:1.7;color:#4C463E">在同一套 2.5D 像素引擎里漫游兴庆主城、延安南沟梯田山谷、建军百年（1927–2027）时空长廊与四间主题场馆，采风、收集信物、打卡十二分团印章。</p>
           </div>
-          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between">
-            <span style="font-size:12px;background:#EFE9DA;border:1px solid #1E1B18;padding:4px 10px">舞台徽章 ${stageWon}/6 · 外景勋章 ${outerWon}/2</span>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between">
+            <span style="font-size:12px;background:#EFE9DA;border:1px solid #1E1B18;padding:4px 10px">${esc(title)} · 舞台${stageWon}/6 · 南沟${nangou}/4 · 信物${relics}/5 · 印章${stamps}/12</span>
             <a href="world/index.html" style="background:#9E2B25;color:#fff;border:2px solid #1E1B18;box-shadow:3px 3px 0 #1E1B18;padding:8px 18px;font-size:14px;font-weight:700;text-decoration:none">进入星火镇 ›</a>
           </div>
         </div>
